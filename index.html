@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Learning Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <h2>Learning Hub</h2>
+
+        <ul>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#courses">My Courses</a></li>
+            <li><a href="#resources">Resources</a></li>
+        </ul>
+        <button id="designSettingsButton" class="design-settings-trigger" type="button" aria-haspopup="dialog" aria-controls="designDialog" aria-expanded="false">
+            Design settings
+        </button>
+    </nav>
+
+    <dialog id="designDialog" class="design-dialog" aria-labelledby="designDialogTitle">
+        <div class="design-dialog-header">
+            <div>
+                <p class="design-eyebrow">Make it yours</p>
+                <h2 id="designDialogTitle">Design settings</h2>
+            </div>
+            <form method="dialog">
+                <button class="dialog-close" type="submit" aria-label="Close design settings">&times;</button>
+            </form>
+        </div>
+        <p class="design-description">Preview your choices instantly. They are saved automatically on this device.</p>
+
+        <fieldset class="design-options">
+            <legend>Appearance</legend>
+            <div class="design-choice-row">
+                <label class="design-choice">
+                    <input type="radio" name="theme" value="light">
+                    <span class="choice-preview light-preview" aria-hidden="true"></span>
+                    <span class="choice-label">Light</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="theme" value="dark">
+                    <span class="choice-preview dark-preview" aria-hidden="true"></span>
+                    <span class="choice-label">Dark</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="design-options">
+            <legend>Accent color</legend>
+            <div class="design-choice-row accent-choices">
+                <label class="accent-choice">
+                    <input type="radio" name="accent" value="blue">
+                    <span class="accent-swatch accent-blue" aria-hidden="true"></span>
+                    <span>Blue</span>
+                </label>
+                <label class="accent-choice">
+                    <input type="radio" name="accent" value="violet">
+                    <span class="accent-swatch accent-violet" aria-hidden="true"></span>
+                    <span>Violet</span>
+                </label>
+                <label class="accent-choice">
+                    <input type="radio" name="accent" value="green">
+                    <span class="accent-swatch accent-green" aria-hidden="true"></span>
+                    <span>Green</span>
+                </label>
+                <label class="accent-choice">
+                    <input type="radio" name="accent" value="rose">
+                    <span class="accent-swatch accent-rose" aria-hidden="true"></span>
+                    <span>Rose</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="design-options">
+            <legend>Page layout</legend>
+            <div class="design-choice-row">
+                <label class="design-choice layout-choice">
+                    <input type="radio" name="layout" value="comfortable">
+                    <span class="layout-preview comfortable-preview" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="choice-label">Comfortable</span>
+                </label>
+                <label class="design-choice layout-choice">
+                    <input type="radio" name="layout" value="compact">
+                    <span class="layout-preview compact-preview" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="choice-label">Compact</span>
+                </label>
+                <label class="design-choice layout-choice">
+                    <input type="radio" name="layout" value="wide">
+                    <span class="layout-preview wide-preview" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="choice-label">Wide</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <div class="design-dialog-footer">
+            <button id="resetDesignButton" class="reset-design-button" type="button">Reset to default</button>
+            <form method="dialog">
+                <button type="submit">Done</button>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- Welcome Section -->
+    <main id="dashboard">
+        <section class="welcome">
+            <h1>Welcome to Your Learning Hub!</h1>
+            <p>Organize your studies and achieve your learning goals.</p>
+            <button id="welcomeButton" type="button">Get Started</button>
+        </section>
+        <!-- Statistics -->
+        <section class="stats">
+            <div class="stat-card">
+                <h3>3</h3>
+                <p>My Courses</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>8</h3>
+                <p>Completed Lessons</p>
+            </div>
+
+            <div class="stat-card">
+                <h3 id="pendingTasksCount">0</h3>
+                <p>Pending Tasks</p>
+            </div>
+        </section>
+
+        <!-- Courses -->
+        <section id="courses">
+            <h2>My Courses</h2>
+
+            <div class="course-container">
+
+                <div class="course-card">
+                    <h3>Mathematics</h3>
+                    <p>Learn numbers, equations and problem solving.</p>
+                    <button type="button">View Course</button>
+                </div>
+
+                <div class="course-card">
+                    <h3>Science</h3>
+                    <p>Explore science and discover new ideas.</p>
+                    <button type="button">View Course</button>
+                </div>
+
+                <div class="course-card">
+                    <h3>Computer Studies</h3>
+                    <p>Develop your digital and programming skills.</p>
+                    <button type="button">View Course</button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Study Task Manager -->
+        <section id="tasks" class="tasks">
+            <h2>My Study Tasks</h2>
+
+            <p>Add tasks you need to complete.</p>
+
+            <div class="task-input">
+                <label class="visually-hidden" for="taskInput">New study task</label>
+                <input
+                    type="text"
+                    id="taskInput"
+                    placeholder="Enter a study task..."
+                >
+
+                <button id="addTaskButton" type="button">
+                    Add Task
+                </button>
+            </div>
+            <p id="progressText">Completed tasks: 0</p>
+            <ul id="taskList"></ul>
+        </section>
+
+        <!-- Resources -->
+        <section id="resources" class="resources">
+            <h2>Learning Resources</h2>
+            <p>Access your notes, study materials and learning guides.</p>
+        </section>
+
+    </main>
+
+    <p id="storageStatus" class="storage-status" role="status" aria-live="polite" hidden></p>
+
+    <!-- Footer -->
+    <footer>
+        <p>Student Learning Hub &copy; 2026</p>
+    </footer>
+
+    <script src="script.js" defer></script>
+
+</body>
+</html>
