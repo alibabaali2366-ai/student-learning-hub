@@ -1,0 +1,14 @@
+
+services:
+  - type: web
+    name: student-learning-hub
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PLATFORM_HTTPS_TERMINATED
+        value: "true"

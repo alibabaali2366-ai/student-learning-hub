@@ -1,22 +1,52 @@
 
 // 1. Welcome Button
+if ("scrollRestoration" in window.history) {
+    window.history.scrollRestoration = "manual";
+}
+window.scrollTo(0, 0);
+const initialSectionId = window.location.hash.slice(1);
+const dashboardSectionIds = ["dashboard", "quizzes", "leaderboard", "tasks", "resources"];
+
 const welcomeButton = document.getElementById("welcomeButton");
+const welcomeScreen = document.getElementById("welcomeScreen");
+const dashboard = document.getElementById("dashboard");
+const navbar = document.querySelector(".navbar");
+const footer = document.querySelector("footer");
+
+function revealDashboard() {
+    welcomeScreen.hidden = true;
+    dashboard.hidden = false;
+    navbar.hidden = false;
+    footer.hidden = false;
+    dashboard.classList.add("dashboard-enter");
+    window.setTimeout(function () {
+        dashboard.classList.remove("dashboard-enter");
+    }, 300);
+}
+
+if (dashboardSectionIds.includes(initialSectionId)) {
+    revealDashboard();
+    window.requestAnimationFrame(function () {
+        document.getElementById(initialSectionId).scrollIntoView({
+            behavior: "auto",
+            block: "start"
+        });
+    });
+} else if (initialSectionId && initialSectionId !== "welcomeScreen") {
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    window.scrollTo(0, 0);
+}
 
 welcomeButton.addEventListener("click", function () {
-    alert("Welcome to your Student Learning Hub! Let's start learning.");
-});
-
-// 2. Course Buttons
-const courseButtons = document.querySelectorAll(".course-card button");
-
-courseButtons.forEach(function (button) {
-    button.addEventListener("click", function () {
-        const courseName = button.parentElement.querySelector("h3").textContent;
-        alert("You selected: " + courseName);
+    revealDashboard();
+    dashboard.focus({ preventScroll: true });
+    dashboard.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start"
     });
 });
 
-// 3. Study Task Manager
+// 2. Study Task Manager
 const taskInput = document.getElementById("taskInput");
 const addTaskButton = document.getElementById("addTaskButton");
 const taskList = document.getElementById("taskList");
@@ -66,6 +96,692 @@ function writeStoredValue(key, value) {
         return false;
     }
 }
+
+// Add chapter quiz data here when provided: subject -> chapter ID -> quiz array.
+// Each quiz uses { title, questions: [{ prompt, options, answer }] }; answer is a zero-based option index.
+const quizContent = {
+    mathematics: {},
+    science: {},
+    computerStudies: {}
+};
+const quizSubjects = [
+    { id: "mathematics", name: "Mathematics", description: "Practice problem solving, numbers, and equations." },
+    { id: "science", name: "Science", description: "Explore scientific ideas through chapter quizzes." },
+    { id: "computerStudies", name: "Computer Studies", description: "Build digital knowledge with focused practice." }
+];
+const quizSubjectList = document.getElementById("quizSubjectList");
+const quizSubjectCount = document.getElementById("quizSubjectCount");
+const completedQuizzesCount = document.getElementById("completedQuizzesCount");
+const selectedSubjectLabel = document.getElementById("selectedSubjectLabel");
+const selectedSubjectTitle = document.getElementById("selectedSubjectTitle");
+const selectedSubjectDescription = document.getElementById("selectedSubjectDescription");
+const chapterForm = document.getElementById("chapterForm");
+const chapterNameInput = document.getElementById("chapterName");
+const quizChapterList = document.getElementById("quizChapterList");
+const quizListPanel = document.getElementById("quizListPanel");
+const quizDialog = document.getElementById("quizDialog");
+const quizAttemptForm = document.getElementById("quizAttemptForm");
+const quizDialogContext = document.getElementById("quizDialogContext");
+const quizDialogTitle = document.getElementById("quizDialogTitle");
+const quizQuestionList = document.getElementById("quizQuestionList");
+const quizResult = document.getElementById("quizResult");
+const submitQuizButton = document.getElementById("submitQuizButton");
+const leaderboardPlayerForm = document.getElementById("leaderboardPlayerForm");
+const leaderboardPlayerName = document.getElementById("leaderboardPlayerName");
+const leaderboardList = document.getElementById("leaderboardList");
+const leaderboardEmpty = document.getElementById("leaderboardEmpty");
+const quizzesPerChapter = 100;
+const quizzesPerPage = 20;
+const leaderboardStorageKey = "starsLeaderboard";
+const activePlayerStorageKey = "activeLeaderboardPlayer";
+let chaptersBySubject = {};
+let selectedSubjectId = quizSubjects[0].id;
+let selectedChapterId = null;
+let currentQuiz = null;
+let currentQuizKey = null;
+let completedQuizKeys = new Set();
+let leaderboardPlayers = [];
+let activeLeaderboardPlayerId = null;
+
+quizSubjects.forEach(function (subject) {
+    chaptersBySubject[subject.id] = [];
+});
+quizSubjectCount.textContent = String(quizSubjects.length);
+
+function getChaptersForSubject(subjectId) {
+    return chaptersBySubject[subjectId] || [];
+}
+
+function createQuizKey(subjectId, chapterId, quizNumber) {
+    return subjectId + ":" + chapterId + ":" + quizNumber;
+}
+
+function updateCompletedQuizCount() {
+    completedQuizzesCount.textContent = String(completedQuizKeys.size);
+}
+
+function loadCompletedQuizzes() {
+    const savedCompletions = readStoredValue("completedQuizzes");
+    if (!savedCompletions) {
+        updateCompletedQuizCount();
+        return;
+    }
+
+    let completions;
+    try {
+        completions = JSON.parse(savedCompletions);
+    } catch (error) {
+        console.error("Saved quiz completions are invalid JSON.", error);
+        showStorageStatus("Saved quiz completions could not be read. The original saved data was kept.");
+        updateCompletedQuizCount();
+        return;
+    }
+
+    if (!Array.isArray(completions)) {
+        console.error("Saved quiz completions have an invalid format.", new TypeError("Expected an array of quiz completions."));
+        showStorageStatus("Saved quiz completions have an invalid format. The original saved data was kept.");
+        updateCompletedQuizCount();
+        return;
+    }
+
+    let skippedInvalidCompletion = false;
+    completions.forEach(function (completion) {
+        if (
+            !completion ||
+            typeof completion !== "object" ||
+            !quizSubjects.some(function (subject) { return subject.id === completion.subjectId; }) ||
+            typeof completion.chapterId !== "string" ||
+            !getChaptersForSubject(completion.subjectId).some(function (chapter) { return chapter.id === completion.chapterId; }) ||
+            !Number.isInteger(completion.quizNumber) ||
+            completion.quizNumber < 1 ||
+            completion.quizNumber > quizzesPerChapter
+        ) {
+            skippedInvalidCompletion = true;
+            return;
+        }
+
+        completedQuizKeys.add(createQuizKey(completion.subjectId, completion.chapterId, completion.quizNumber));
+    });
+
+    updateCompletedQuizCount();
+    if (skippedInvalidCompletion) {
+        console.error("Some saved quiz completions had invalid data.", new TypeError("A completion must refer to a known chapter and quiz number."));
+        showStorageStatus("Some saved quiz completions were invalid and skipped. The original saved data was kept.");
+    }
+}
+
+function saveCompletedQuizzes() {
+    const completions = [];
+    completedQuizKeys.forEach(function (key) {
+        const parts = key.split(":");
+        completions.push({
+            subjectId: parts[0],
+            chapterId: parts[1],
+            quizNumber: Number(parts[2])
+        });
+    });
+    writeStoredValue("completedQuizzes", JSON.stringify(completions));
+}
+
+function getPlayerTotalStars(player) {
+    return Object.values(player.quizStars).reduce(function (total, stars) {
+        return total + stars;
+    }, 0);
+}
+
+function getActiveLeaderboardPlayer() {
+    return leaderboardPlayers.find(function (player) {
+        return player.id === activeLeaderboardPlayerId;
+    }) || null;
+}
+
+function saveLeaderboardPlayers() {
+    writeStoredValue(leaderboardStorageKey, JSON.stringify(leaderboardPlayers));
+}
+
+function renderLeaderboard() {
+    const activePlayer = getActiveLeaderboardPlayer();
+    if (activePlayer) {
+        leaderboardPlayerName.value = activePlayer.name;
+    }
+
+    leaderboardList.replaceChildren();
+    const sortedPlayers = leaderboardPlayers.slice().sort(function (first, second) {
+        return getPlayerTotalStars(second) - getPlayerTotalStars(first) ||
+            first.name.localeCompare(second.name);
+    });
+
+    sortedPlayers.forEach(function (player, index) {
+        const row = document.createElement("tr");
+        row.classList.toggle("is-current-player", player.id === activeLeaderboardPlayerId);
+
+        const rank = document.createElement("td");
+        rank.textContent = String(index + 1);
+        const identity = document.createElement("td");
+        const profile = document.createElement("div");
+        profile.className = "leaderboard-profile";
+        const avatar = document.createElement("span");
+        avatar.className = "leaderboard-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = player.name.split(/\s+/).slice(0, 2).map(function (part) {
+            return part.charAt(0);
+        }).join("").toUpperCase();
+        const name = document.createElement("span");
+        name.textContent = player.name;
+        profile.appendChild(avatar);
+        profile.appendChild(name);
+        identity.appendChild(profile);
+
+        const stars = document.createElement("td");
+        stars.className = "leaderboard-stars";
+        stars.textContent = String(getPlayerTotalStars(player)) + " ★";
+        row.appendChild(rank);
+        row.appendChild(identity);
+        row.appendChild(stars);
+        leaderboardList.appendChild(row);
+    });
+
+    leaderboardEmpty.hidden = leaderboardPlayers.length > 0;
+}
+
+function loadLeaderboard() {
+    const savedPlayers = readStoredValue(leaderboardStorageKey);
+    if (savedPlayers) {
+        try {
+            const parsedPlayers = JSON.parse(savedPlayers);
+            if (!Array.isArray(parsedPlayers)) {
+                throw new TypeError("Expected an array of leaderboard players.");
+            }
+
+            let skippedInvalidPlayer = false;
+            const seenIds = new Set();
+            leaderboardPlayers = parsedPlayers.map(function (player) {
+                if (
+                    !player ||
+                    typeof player !== "object" ||
+                    typeof player.name !== "string" ||
+                    !player.name.trim() ||
+                    player.name.trim().length > 40 ||
+                    !player.quizStars ||
+                    typeof player.quizStars !== "object" ||
+                    Array.isArray(player.quizStars)
+                ) {
+                    skippedInvalidPlayer = true;
+                    return null;
+                }
+
+                const name = player.name.trim().replace(/\s+/g, " ");
+                const id = name.toLocaleLowerCase();
+                if (seenIds.has(id)) {
+                    skippedInvalidPlayer = true;
+                    return null;
+                }
+                seenIds.add(id);
+
+                const quizStars = {};
+                Object.keys(player.quizStars).forEach(function (quizKey) {
+                    const stars = player.quizStars[quizKey];
+                    if (Number.isInteger(stars) && stars >= 0 && stars <= 100) {
+                        quizStars[quizKey] = stars;
+                    } else {
+                        skippedInvalidPlayer = true;
+                    }
+                });
+                return { id: id, name: name, quizStars: quizStars };
+            }).filter(Boolean);
+
+            if (skippedInvalidPlayer) {
+                showStorageStatus("Some saved leaderboard entries were invalid and skipped. Other scores are preserved.");
+            }
+        } catch (error) {
+            console.error("Saved leaderboard data could not be read.", error);
+            showStorageStatus("Saved leaderboard data is invalid. The original data was kept.");
+            leaderboardPlayers = [];
+        }
+    }
+
+    const savedActivePlayerId = readStoredValue(activePlayerStorageKey);
+    if (leaderboardPlayers.length === 0) {
+        leaderboardPlayers.push({ id: "student", name: "Student", quizStars: {} });
+        activeLeaderboardPlayerId = "student";
+    } else if (leaderboardPlayers.some(function (player) { return player.id === savedActivePlayerId; })) {
+        activeLeaderboardPlayerId = savedActivePlayerId;
+    } else {
+        activeLeaderboardPlayerId = leaderboardPlayers[0].id;
+    }
+    writeStoredValue(activePlayerStorageKey, activeLeaderboardPlayerId);
+}
+
+leaderboardPlayerForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const name = leaderboardPlayerName.value.trim().replace(/\s+/g, " ");
+    if (!name || name.length > 40) {
+        leaderboardPlayerName.focus();
+        return;
+    }
+
+    const playerId = name.toLocaleLowerCase();
+    let player = leaderboardPlayers.find(function (entry) {
+        return entry.id === playerId;
+    });
+    if (!player) {
+        player = { id: playerId, name: name, quizStars: {} };
+        leaderboardPlayers.push(player);
+    } else {
+        player.name = name;
+    }
+
+    activeLeaderboardPlayerId = player.id;
+    writeStoredValue(activePlayerStorageKey, activeLeaderboardPlayerId);
+    saveLeaderboardPlayers();
+    renderLeaderboard();
+});
+
+function saveChapters() {
+    const savedChapters = [];
+
+    quizSubjects.forEach(function (subject) {
+        getChaptersForSubject(subject.id).forEach(function (chapter) {
+            savedChapters.push({
+                subjectId: subject.id,
+                id: chapter.id,
+                name: chapter.name
+            });
+        });
+    });
+
+    writeStoredValue("quizChapters", JSON.stringify(savedChapters));
+}
+
+function loadChapters() {
+    const savedChapters = readStoredValue("quizChapters");
+
+    if (!savedChapters) {
+        return;
+    }
+
+    let chapters;
+    try {
+        chapters = JSON.parse(savedChapters);
+    } catch (error) {
+        console.error("Saved quiz chapters are invalid JSON.", error);
+        showStorageStatus("Saved quiz chapters could not be read. The original saved data was kept.");
+        return;
+    }
+
+    if (!Array.isArray(chapters)) {
+        console.error("Saved quiz chapters have an invalid format.", new TypeError("Expected an array of chapters."));
+        showStorageStatus("Saved quiz chapters have an invalid format. The original saved data was kept.");
+        return;
+    }
+
+    const validatedChapters = {};
+    quizSubjects.forEach(function (subject) {
+        validatedChapters[subject.id] = [];
+    });
+
+    let skippedInvalidChapter = false;
+    chapters.forEach(function (chapter) {
+        if (
+            !chapter ||
+            typeof chapter !== "object" ||
+            !Object.prototype.hasOwnProperty.call(validatedChapters, chapter.subjectId) ||
+            typeof chapter.id !== "string" ||
+            typeof chapter.name !== "string" ||
+            chapter.name.trim() === "" ||
+            validatedChapters[chapter.subjectId].some(function (savedChapter) {
+                return savedChapter.id === chapter.id || savedChapter.name.toLowerCase() === chapter.name.trim().toLowerCase();
+            })
+        ) {
+            skippedInvalidChapter = true;
+            return;
+        }
+
+        validatedChapters[chapter.subjectId].push({
+            id: chapter.id,
+            name: chapter.name.trim()
+        });
+    });
+
+    chaptersBySubject = validatedChapters;
+    if (skippedInvalidChapter) {
+        console.error("Some saved quiz chapters had invalid or duplicate data.", new TypeError("A chapter must have a unique ID and name within a valid subject."));
+        showStorageStatus("Some saved quiz chapters were invalid and skipped. The original saved data was kept.");
+    }
+}
+
+function getQuizContent(subjectId, chapterId, quizNumber) {
+    const chapterQuizzes = quizContent[subjectId] && quizContent[subjectId][chapterId];
+    if (!Array.isArray(chapterQuizzes)) {
+        return null;
+    }
+
+    const quiz = chapterQuizzes[quizNumber - 1];
+    if (!quiz) {
+        return null;
+    }
+
+    const isValidQuiz = typeof quiz.title === "string" &&
+        Array.isArray(quiz.questions) &&
+        quiz.questions.length > 0 &&
+        quiz.questions.every(function (question) {
+            return question &&
+                typeof question.prompt === "string" &&
+                question.prompt.trim() !== "" &&
+                Array.isArray(question.options) &&
+                question.options.length >= 2 &&
+                question.options.every(function (option) {
+                    return typeof option === "string" && option.trim() !== "";
+                }) &&
+                Number.isInteger(question.answer) &&
+                question.answer >= 0 &&
+                question.answer < question.options.length;
+        });
+
+    if (!isValidQuiz) {
+        console.error("Quiz " + quizNumber + " has invalid content for chapter " + chapterId + ".");
+        return null;
+    }
+
+    return quiz;
+}
+
+function createQuizSubjectButton(subject) {
+    const chapterCount = getChaptersForSubject(subject.id).length;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quiz-subject-button";
+    button.setAttribute("aria-pressed", String(subject.id === selectedSubjectId));
+    button.classList.toggle("is-selected", subject.id === selectedSubjectId);
+
+    const name = document.createElement("span");
+    name.textContent = subject.name;
+    const count = document.createElement("span");
+    count.className = "subject-chapter-count";
+    count.textContent = String(chapterCount) + (chapterCount === 1 ? " chapter" : " chapters");
+
+    button.appendChild(name);
+    button.appendChild(count);
+    button.addEventListener("click", function () {
+        selectedSubjectId = subject.id;
+        selectedChapterId = null;
+        renderQuizLibrary();
+    });
+
+    return button;
+}
+
+function renderQuizLibrary() {
+    const subject = quizSubjects.find(function (item) {
+        return item.id === selectedSubjectId;
+    });
+
+    if (!subject) {
+        console.error("The selected quiz subject does not exist.");
+        return;
+    }
+
+    quizSubjectList.replaceChildren();
+    quizSubjects.forEach(function (item) {
+        quizSubjectList.appendChild(createQuizSubjectButton(item));
+    });
+
+    selectedSubjectLabel.textContent = "Selected subject";
+    selectedSubjectTitle.textContent = subject.name;
+    selectedSubjectDescription.textContent = subject.description;
+
+    quizChapterList.replaceChildren();
+    const chapters = getChaptersForSubject(subject.id);
+    if (chapters.length === 0) {
+        const emptyMessage = document.createElement("p");
+        emptyMessage.className = "quiz-muted chapter-empty";
+        emptyMessage.textContent = "No chapters yet. Add the chapter names when you are ready.";
+        quizChapterList.appendChild(emptyMessage);
+        selectedChapterId = null;
+        renderQuizSlots(null);
+        return;
+    }
+
+    if (!chapters.some(function (chapter) { return chapter.id === selectedChapterId; })) {
+        selectedChapterId = chapters[0].id;
+    }
+
+    chapters.forEach(function (chapter) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "chapter-button";
+        button.textContent = chapter.name;
+        button.setAttribute("aria-pressed", String(chapter.id === selectedChapterId));
+        button.classList.toggle("is-selected", chapter.id === selectedChapterId);
+        button.addEventListener("click", function () {
+            selectedChapterId = chapter.id;
+            renderQuizLibrary();
+        });
+        quizChapterList.appendChild(button);
+    });
+
+    const selectedChapter = chapters.find(function (chapter) {
+        return chapter.id === selectedChapterId;
+    });
+    renderQuizSlots(selectedChapter);
+}
+
+function renderQuizSlots(chapter, pageNumber) {
+    quizListPanel.replaceChildren();
+    if (!chapter) {
+        const emptyState = document.createElement("div");
+        emptyState.className = "quiz-empty-state";
+        const heading = document.createElement("h4");
+        heading.textContent = "Select or add a chapter";
+        const description = document.createElement("p");
+        description.textContent = "Each chapter has space for 100 quizzes. Quiz content can be added when it is ready.";
+        emptyState.appendChild(heading);
+        emptyState.appendChild(description);
+        quizListPanel.appendChild(emptyState);
+        return;
+    }
+
+    const currentPage = pageNumber || 1;
+    const startQuiz = (currentPage - 1) * quizzesPerPage + 1;
+    const endQuiz = Math.min(startQuiz + quizzesPerPage - 1, quizzesPerChapter);
+    const heading = document.createElement("h4");
+    heading.textContent = chapter.name;
+    const description = document.createElement("p");
+    description.className = "quiz-muted";
+    description.textContent = "100 quizzes in this chapter";
+    const list = document.createElement("div");
+    list.className = "quiz-slot-list";
+
+    for (let quizNumber = startQuiz; quizNumber <= endQuiz; quizNumber += 1) {
+        const quiz = getQuizContent(selectedSubjectId, chapter.id, quizNumber);
+        const isCompleted = completedQuizKeys.has(createQuizKey(selectedSubjectId, chapter.id, quizNumber));
+        const card = document.createElement("article");
+        card.className = "quiz-slot";
+        card.dataset.quizNumber = String(quizNumber);
+        const details = document.createElement("div");
+        const title = document.createElement("h5");
+        title.textContent = quiz ? quiz.title : "Quiz " + quizNumber;
+        const status = document.createElement("p");
+        status.className = "quiz-muted";
+        status.textContent = quiz ? (isCompleted ? "Completed" : "Ready to attempt") : "Content coming soon";
+        details.appendChild(title);
+        details.appendChild(status);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = quiz ? (isCompleted ? "Try again" : "Start quiz") : "Unavailable";
+        button.disabled = !quiz;
+        if (quiz) {
+            button.addEventListener("click", function () {
+                openQuiz(selectedSubjectId, chapter, quizNumber, quiz);
+            });
+        }
+
+        card.appendChild(details);
+        card.appendChild(button);
+        list.appendChild(card);
+    }
+
+    const pagination = document.createElement("div");
+    pagination.className = "quiz-pagination";
+    const pageStatus = document.createElement("span");
+    pageStatus.textContent = "Quizzes " + startQuiz + "-" + endQuiz + " of " + quizzesPerChapter;
+    const pageButtons = document.createElement("div");
+    pageButtons.className = "quiz-pagination-buttons";
+    const previousButton = document.createElement("button");
+    previousButton.type = "button";
+    previousButton.textContent = "Previous";
+    previousButton.disabled = currentPage === 1;
+    previousButton.addEventListener("click", function () {
+        renderQuizSlots(chapter, currentPage - 1);
+    });
+    const nextButton = document.createElement("button");
+    nextButton.type = "button";
+    nextButton.textContent = "Next";
+    nextButton.disabled = endQuiz === quizzesPerChapter;
+    nextButton.addEventListener("click", function () {
+        renderQuizSlots(chapter, currentPage + 1);
+    });
+    pageButtons.appendChild(previousButton);
+    pageButtons.appendChild(nextButton);
+    pagination.appendChild(pageStatus);
+    pagination.appendChild(pageButtons);
+
+    quizListPanel.appendChild(heading);
+    quizListPanel.appendChild(description);
+    quizListPanel.appendChild(list);
+    quizListPanel.appendChild(pagination);
+}
+
+function openQuiz(subjectId, chapter, quizNumber, quiz) {
+    currentQuiz = quiz;
+    currentQuizKey = createQuizKey(subjectId, chapter.id, quizNumber);
+    quizDialogContext.textContent = chapter.name + " · Quiz " + quizNumber;
+    quizDialogTitle.textContent = quiz.title;
+    quizQuestionList.replaceChildren();
+    quizResult.textContent = "";
+    submitQuizButton.disabled = false;
+
+    quiz.questions.forEach(function (question, questionIndex) {
+        const fieldset = document.createElement("fieldset");
+        fieldset.className = "quiz-question";
+        const legend = document.createElement("legend");
+        legend.textContent = (questionIndex + 1) + ". " + question.prompt;
+        fieldset.appendChild(legend);
+
+        question.options.forEach(function (option, optionIndex) {
+            const label = document.createElement("label");
+            label.className = "quiz-answer";
+            const input = document.createElement("input");
+            input.type = "radio";
+            input.name = "question-" + questionIndex;
+            input.value = String(optionIndex);
+            input.required = true;
+            const text = document.createElement("span");
+            text.textContent = option;
+            label.appendChild(input);
+            label.appendChild(text);
+            fieldset.appendChild(label);
+        });
+
+        quizQuestionList.appendChild(fieldset);
+    });
+
+    quizDialog.showModal();
+}
+
+chapterForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const chapterName = chapterNameInput.value.trim();
+    if (!chapterName) {
+        chapterNameInput.focus();
+        return;
+    }
+
+    const chapters = getChaptersForSubject(selectedSubjectId);
+    if (chapters.some(function (chapter) { return chapter.name.toLowerCase() === chapterName.toLowerCase(); })) {
+        showStorageStatus("That chapter already exists for this subject.");
+        chapterNameInput.focus();
+        return;
+    }
+
+    let chapterId = chapterName.toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    if (!chapterId) {
+        chapterId = "chapter";
+    }
+    const baseId = chapterId;
+    let suffix = 2;
+    while (chapters.some(function (chapter) { return chapter.id === chapterId; })) {
+        chapterId = baseId + "-" + suffix;
+        suffix += 1;
+    }
+
+    chapters.push({ id: chapterId, name: chapterName });
+    selectedChapterId = chapterId;
+    chapterNameInput.value = "";
+    showStorageStatus("");
+    saveChapters();
+    renderQuizLibrary();
+});
+
+quizAttemptForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!currentQuiz || !quizAttemptForm.reportValidity()) {
+        return;
+    }
+
+    let correctAnswers = 0;
+    currentQuiz.questions.forEach(function (question, questionIndex) {
+        const selectedAnswer = quizAttemptForm.querySelector('input[name="question-' + questionIndex + '"]:checked');
+        if (selectedAnswer && Number(selectedAnswer.value) === question.answer) {
+            correctAnswers += 1;
+        }
+    });
+
+    const starsForAttempt = Math.round(correctAnswers * 100 / currentQuiz.questions.length);
+    const player = getActiveLeaderboardPlayer();
+    const previousBest = player.quizStars[currentQuizKey] || 0;
+    const updatedBest = Math.max(previousBest, starsForAttempt);
+    player.quizStars[currentQuizKey] = updatedBest;
+    const newStars = updatedBest - previousBest;
+    const totalStars = getPlayerTotalStars(player);
+    quizResult.textContent = "You scored " + correctAnswers + " out of " + currentQuiz.questions.length +
+        " and earned " + starsForAttempt + " stars. " +
+        (newStars > 0
+            ? newStars + " new stars added to your total."
+            : "Your best score for this quiz is unchanged.") +
+        " Total stars: " + totalStars + ".";
+    submitQuizButton.disabled = true;
+    completedQuizKeys.add(currentQuizKey);
+    saveCompletedQuizzes();
+    saveLeaderboardPlayers();
+    renderLeaderboard();
+    updateCompletedQuizCount();
+
+    const completedSlot = quizListPanel.querySelector('.quiz-slot[data-quiz-number="' + currentQuizKey.split(":")[2] + '"]');
+    if (completedSlot) {
+        completedSlot.querySelector(".quiz-muted").textContent = "Completed";
+        completedSlot.querySelector("button").textContent = "Try again";
+    }
+});
+
+document.getElementById("closeQuizButton").addEventListener("click", function () {
+    quizDialog.close();
+});
+
+quizDialog.addEventListener("click", function (event) {
+    if (event.target === quizDialog) {
+        quizDialog.close();
+    }
+});
+
+loadChapters();
+loadCompletedQuizzes();
+loadLeaderboard();
+renderLeaderboard();
+renderQuizLibrary();
 
 function applyDesignSettings(settings) {
     const validatedSettings = {};

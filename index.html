@@ -5,18 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Learning Hub</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 
 <body>
 
     <!-- Navigation Bar -->
-    <nav class="navbar">
+    <nav class="navbar" hidden>
         <h2>Learning Hub</h2>
 
         <ul>
             <li><a href="#dashboard">Dashboard</a></li>
-            <li><a href="#courses">My Courses</a></li>
+            <li><a href="#quizzes">Quizzes</a></li>
+            <li><a href="#leaderboard">Leaderboard</a></li>
+            <li><a href="#tasks">Study Tasks</a></li>
             <li><a href="#resources">Resources</a></li>
         </ul>
         <button id="designSettingsButton" class="design-settings-trigger" type="button" aria-haspopup="dialog" aria-controls="designDialog" aria-expanded="false">
@@ -107,23 +109,210 @@
         </div>
     </dialog>
 
-    <!-- Welcome Section -->
-    <main id="dashboard">
-        <section class="welcome">
-            <h1>Welcome to Your Learning Hub!</h1>
-            <p>Organize your studies and achieve your learning goals.</p>
-            <button id="welcomeButton" type="button">Get Started</button>
+    <!-- Welcome Page -->
+    <main id="welcomeScreen" class="welcome-screen">
+        <div class="welcome-atmosphere" aria-hidden="true"></div>
+        <header class="welcome-header">
+            <a class="welcome-brand" href="#welcomeScreen" aria-label="Student Learning Hub home">
+                <span class="welcome-brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" focusable="false">
+                        <path d="M5 8.5c4.1-.9 7.7-.2 11 2.1v15c-3.3-2.3-6.9-3-11-2.1v-15Z"></path>
+                        <path d="M27 8.5c-4.1-.9-7.7-.2-11 2.1v15c3.3-2.3 6.9-3 11-2.1v-15Z"></path>
+                        <path d="M16 10.6v15"></path>
+                    </svg>
+                </span>
+                <span>Learning<span class="welcome-brand-light">Hub</span></span>
+            </a>
+            <p class="welcome-header-note"><span aria-hidden="true"></span>Your next chapter starts here</p>
+        </header>
+
+        <section class="welcome-hero" aria-labelledby="welcomeTitle">
+            <div class="welcome-copy">
+                <p class="welcome-eyebrow"><span aria-hidden="true"></span>YOUR PERSONAL STUDY COMPANION</p>
+                <h1 id="welcomeTitle">Unlock Your Potential.<span>Learn Without Limits.</span></h1>
+                <p class="welcome-description">Your journey to smarter learning starts here. Practice quizzes, organize your studies, and explore learning resources all in one place.</p>
+                <button id="welcomeButton" class="welcome-cta" type="button" aria-controls="dashboard">
+                    <span>Get Started</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M5 12h14M13 6l6 6-6 6"></path>
+                    </svg>
+                </button>
+                <div class="welcome-assurance">
+                    <span class="assurance-check" aria-hidden="true">
+                        <svg viewBox="0 0 20 20" focusable="false"><path d="m5 10 3.2 3.2L15.5 6"></path></svg>
+                    </span>
+                    <span>A focused space for every step of your learning journey</span>
+                </div>
+            </div>
+
+            <div class="welcome-art" role="img" aria-label="Illustration of a laptop, open books, a plant, and a graduation cap">
+                <div class="welcome-art-halo" aria-hidden="true"></div>
+                <svg class="welcome-artwork" viewBox="0 0 600 500" aria-hidden="true" focusable="false">
+                    <defs>
+                        <linearGradient id="laptopBody" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#173a70"></stop>
+                            <stop offset="1" stop-color="#071b3d"></stop>
+                        </linearGradient>
+                        <linearGradient id="screenGlow" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#ffffff"></stop>
+                            <stop offset="1" stop-color="#edf6ff"></stop>
+                        </linearGradient>
+                        <linearGradient id="bookBlue" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#6daaff"></stop>
+                            <stop offset="1" stop-color="#3476dc"></stop>
+                        </linearGradient>
+                        <linearGradient id="bookNavy" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#224c86"></stop>
+                            <stop offset="1" stop-color="#102c58"></stop>
+                        </linearGradient>
+                        <filter id="softShadow" x="-30%" y="-30%" width="160%" height="170%">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="10"></feGaussianBlur>
+                            <feOffset dy="12"></feOffset>
+                            <feComponentTransfer><feFuncA type="linear" slope=".18"></feFuncA></feComponentTransfer>
+                            <feMerge><feMergeNode></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+                        </filter>
+                    </defs>
+
+                    <path d="M116 117c28-72 118-99 198-76 79 23 137 6 195 61 57 54 68 142 30 215-40 77-126 112-217 103-90-9-197 7-234-71-37-78-4-160 28-232Z" fill="#e1efff"></path>
+                    <circle cx="470" cy="112" r="52" fill="#d2e7ff"></circle>
+                    <circle cx="112" cy="300" r="11" fill="#8bbcff" opacity=".8"></circle>
+                    <circle cx="493" cy="296" r="8" fill="#9bc7ff" opacity=".75"></circle>
+                    <path d="M123 367c86 25 257 30 355-7" fill="none" stroke="#bfdcff" stroke-width="2" stroke-dasharray="4 9"></path>
+
+                    <g filter="url(#softShadow)">
+                        <ellipse cx="306" cy="397" rx="190" ry="25" fill="#91b9e8" opacity=".25"></ellipse>
+
+                        <g>
+                            <path d="M133 355h53v-87c0-7-6-13-13-13h-27c-7 0-13 6-13 13v87Z" fill="#f3f8ff" stroke="#c3d9f4" stroke-width="2"></path>
+                            <path d="M139 352h42" stroke="#b6cee9" stroke-width="3"></path>
+                            <path d="M158 256c-4-27-25-37-42-31 2 20 18 32 42 31Z" fill="#6fb69a"></path>
+                            <path d="M158 258c4-26 22-41 39-38 0 19-16 34-39 38Z" fill="#4a9b7a"></path>
+                            <path d="M158 258c-1-25-2-42-9-57" fill="none" stroke="#39866d" stroke-width="3" stroke-linecap="round"></path>
+                            <path d="M159 258c8-20 17-31 27-39" fill="none" stroke="#39866d" stroke-width="3" stroke-linecap="round"></path>
+                            <path d="M158 257c-11-16-24-24-37-27" fill="none" stroke="#39866d" stroke-width="3" stroke-linecap="round"></path>
+                        </g>
+
+                        <g>
+                            <path d="M385 327h112v17H385z" fill="#f6f9ff"></path>
+                            <path d="M395 310h100v18H395z" fill="url(#bookNavy)"></path>
+                            <path d="M395 310h13v18h-13z" fill="#3676bd"></path>
+                            <path d="M375 291h126v19H375z" fill="#fff"></path>
+                            <path d="M375 291h14v19h-14z" fill="#d8e9ff"></path>
+                            <path d="M390 296h99" stroke="#cfdef0" stroke-width="2"></path>
+                            <path d="M405 317h75" stroke="#89a9d2" stroke-width="2" opacity=".75"></path>
+                            <path d="M405 334h71" stroke="#c4d5e8" stroke-width="2"></path>
+                        </g>
+
+                        <g>
+                            <rect x="177" y="151" width="270" height="207" rx="17" fill="url(#laptopBody)"></rect>
+                            <rect x="190" y="164" width="244" height="181" rx="10" fill="url(#screenGlow)"></rect>
+                            <path d="M190 174a10 10 0 0 1 10-10h224a10 10 0 0 1 10 10v17H190v-17Z" fill="#edf5ff"></path>
+                            <circle cx="204" cy="178" r="3" fill="#7eabdf"></circle>
+                            <circle cx="216" cy="178" r="3" fill="#a5c4e9"></circle>
+                            <circle cx="228" cy="178" r="3" fill="#c1d7f0"></circle>
+                            <rect x="211" y="211" width="103" height="8" rx="4" fill="#193c70"></rect>
+                            <rect x="211" y="228" width="139" height="5" rx="2.5" fill="#bdd0e8"></rect>
+                            <rect x="211" y="240" width="111" height="5" rx="2.5" fill="#d3e0ef"></rect>
+                            <rect x="211" y="265" width="92" height="52" rx="8" fill="#e8f2ff"></rect>
+                            <rect x="310" y="265" width="105" height="52" rx="8" fill="#f3f7fc"></rect>
+                            <circle cx="237" cy="286" r="12" fill="none" stroke="#4387e8" stroke-width="5"></circle>
+                            <path d="M237 274a12 12 0 0 1 10 6" fill="none" stroke="#a9d2ff" stroke-width="5" stroke-linecap="round"></path>
+                            <rect x="257" y="279" width="34" height="4" rx="2" fill="#7892b1"></rect>
+                            <rect x="257" y="288" width="26" height="4" rx="2" fill="#bdcde0"></rect>
+                            <rect x="323" y="278" width="77" height="5" rx="2.5" fill="#9bb1cc"></rect>
+                            <rect x="323" y="289" width="57" height="5" rx="2.5" fill="#d1ddea"></rect>
+                            <path d="M160 358h304l30 19c4 3 2 9-4 9H137c-6 0-8-6-4-9l27-19Z" fill="url(#laptopBody)"></path>
+                            <path d="M266 362h92l-8 9h-76z" fill="#41618c"></path>
+                        </g>
+
+                        <g>
+                            <path d="m344 104 61-28 62 28-62 29-61-29Z" fill="url(#bookBlue)"></path>
+                            <path d="m375 119 30-14 31 14v20c-18 15-44 15-61 0v-20Z" fill="#2c69bd"></path>
+                            <path d="m467 104 19-9v28" fill="none" stroke="#245493" stroke-width="3" stroke-linecap="round"></path>
+                            <circle cx="486" cy="128" r="4" fill="#f2b854"></circle>
+                        </g>
+                    </g>
+
+                    <g fill="#4f8fe5">
+                        <path d="m102 154 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11Z"></path>
+                        <path d="m502 220 3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" opacity=".72"></path>
+                    </g>
+                    <circle cx="145" cy="112" r="4" fill="#82b3f2"></circle>
+                    <circle cx="467" cy="176" r="5" fill="#7aaaf0"></circle>
+                </svg>
+
+                <div class="welcome-float-card float-quizzes">
+                    <span class="float-icon float-icon-blue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M8 5h11v15H5V8l3-3Z"></path><path d="M8 5v4H5M9 13h6M9 16h4"></path></svg>
+                    </span>
+                    <span><strong>Quizzes</strong><small>Learn by doing</small></span>
+                </div>
+                <div class="welcome-float-card float-tasks">
+                    <span class="float-icon float-icon-mint" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4.5h6M8 11l1.5 1.5L12 10M14 12h2M8 17l1.5 1.5L12 16M14 18h2"></path></svg>
+                    </span>
+                    <span><strong>Study tasks</strong><small>Stay on track</small></span>
+                </div>
+                <div class="welcome-float-card float-resources">
+                    <span class="float-icon float-icon-lilac" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M4 6.5c3-.8 5.6-.3 8 1.3v12c-2.4-1.6-5-2.1-8-1.3v-12ZM20 6.5c-3-.8-5.6-.3-8 1.3v12c2.4-1.6 5-2.1 8-1.3v-12Z"></path><path d="M12 8v12"></path></svg>
+                    </span>
+                    <span><strong>Resources</strong><small>Explore more</small></span>
+                </div>
+            </div>
         </section>
+
+        <section class="welcome-features" aria-labelledby="welcomeFeaturesTitle">
+            <div class="welcome-feature-heading">
+                <div>
+                    <p class="feature-eyebrow">EVERYTHING IN ONE PLACE</p>
+                    <h2 id="welcomeFeaturesTitle">A smarter way to move forward.</h2>
+                </div>
+                <p>Build momentum with simple tools designed to support the way you learn.</p>
+            </div>
+            <div class="welcome-feature-grid">
+                <article class="welcome-feature-card">
+                    <span class="feature-icon feature-icon-blue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="2.5"></rect><path d="M9 8h6M9 12h2M14 12l1.4 1.4L18 11M9 16h6"></path></svg>
+                    </span>
+                    <h3>Quizzes</h3>
+                    <p>Test your knowledge and strengthen your understanding with interactive quizzes.</p>
+                </article>
+                <article class="welcome-feature-card">
+                    <span class="feature-icon feature-icon-mint" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="5" width="16" height="16" rx="2.5"></rect><path d="M8 3.5v3M16 3.5v3M4 9h16M8 13l1.5 1.5L12 12M14 14h3"></path></svg>
+                    </span>
+                    <h3>Study Tasks</h3>
+                    <p>Stay organized and manage your study activities effectively.</p>
+                </article>
+                <article class="welcome-feature-card">
+                    <span class="feature-icon feature-icon-lilac" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5c3.2-.9 6-.4 8.5 1.4v13c-2.5-1.8-5.3-2.3-8.5-1.4v-13ZM20.5 5.5c-3.2-.9-6-.4-8.5 1.4v13c2.5-1.8 5.3-2.3 8.5-1.4v-13Z"></path><path d="M12 7v13"></path></svg>
+                    </span>
+                    <h3>Learning Resources</h3>
+                    <p>Explore useful study materials and learning resources in one place.</p>
+                </article>
+            </div>
+        </section>
+
+        <footer class="welcome-footer">
+            <span>Make today a little more curious.</span>
+            <span>STUDENT LEARNING HUB</span>
+        </footer>
+    </main>
+
+    <!-- Main Dashboard -->
+    <main id="dashboard" tabindex="-1" hidden>
         <!-- Statistics -->
         <section class="stats">
             <div class="stat-card">
-                <h3>3</h3>
-                <p>My Courses</p>
+                <h3 id="quizSubjectCount">3</h3>
+                <p>Quiz Subjects</p>
             </div>
 
             <div class="stat-card">
-                <h3>8</h3>
-                <p>Completed Lessons</p>
+                <h3 id="completedQuizzesCount">0</h3>
+                <p>Completed Quizzes</p>
             </div>
 
             <div class="stat-card">
@@ -132,36 +321,107 @@
             </div>
         </section>
 
-        <!-- Courses -->
-        <section id="courses">
-            <h2>My Courses</h2>
-
-            <div class="course-container">
-
-                <div class="course-card">
-                    <h3>Mathematics</h3>
-                    <p>Learn numbers, equations and problem solving.</p>
-                    <button type="button">View Course</button>
+        <!-- Quiz Library -->
+        <section id="quizzes" class="quizzes">
+            <div class="quiz-section-heading">
+                <div>
+                    <p class="quiz-eyebrow">Practice and progress</p>
+                    <h2>Quiz Library</h2>
                 </div>
-
-                <div class="course-card">
-                    <h3>Science</h3>
-                    <p>Explore science and discover new ideas.</p>
-                    <button type="button">View Course</button>
-                </div>
-
-                <div class="course-card">
-                    <h3>Computer Studies</h3>
-                    <p>Develop your digital and programming skills.</p>
-                    <button type="button">View Course</button>
-                </div>
-
+                <p>Choose a subject, open a chapter, and work through its quizzes at your own pace.</p>
             </div>
+
+            <div class="quiz-library-layout">
+                <aside class="quiz-sidebar" aria-label="Quiz subjects">
+                    <h3>Subjects</h3>
+                    <div id="quizSubjectList" class="quiz-subject-list"></div>
+                </aside>
+
+                <div class="quiz-workspace">
+                    <div class="quiz-workspace-heading">
+                        <div>
+                            <p id="selectedSubjectLabel" class="quiz-eyebrow"></p>
+                            <h3 id="selectedSubjectTitle"></h3>
+                            <p id="selectedSubjectDescription" class="quiz-muted"></p>
+                        </div>
+                    </div>
+
+                    <form id="chapterForm" class="chapter-form">
+                        <label for="chapterName">Add a chapter</label>
+                        <div class="chapter-input-row">
+                            <input id="chapterName" name="chapterName" type="text" maxlength="80" placeholder="For example, Chapter 1" required>
+                            <button type="submit">Add Chapter</button>
+                        </div>
+                    </form>
+
+                    <div class="quiz-chapter-layout">
+                        <nav class="chapter-navigation" aria-label="Chapters">
+                            <h4>Chapters</h4>
+                            <div id="quizChapterList" class="quiz-chapter-list"></div>
+                        </nav>
+
+                        <section id="quizListPanel" class="quiz-list-panel" aria-live="polite">
+                            <div class="quiz-empty-state">
+                                <h4>Select or add a chapter</h4>
+                                <p>Each chapter has space for 100 quizzes. Quiz content can be added when it is ready.</p>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <dialog id="quizDialog" class="quiz-dialog" aria-labelledby="quizDialogTitle">
+            <div class="quiz-dialog-header">
+                <div>
+                    <p id="quizDialogContext" class="quiz-eyebrow"></p>
+                    <h2 id="quizDialogTitle">Quiz</h2>
+                </div>
+                <button id="closeQuizButton" class="dialog-close" type="button" aria-label="Close quiz">&times;</button>
+            </div>
+            <form id="quizAttemptForm">
+                <div id="quizQuestionList" class="quiz-question-list"></div>
+                <p id="quizResult" class="quiz-result" role="status" aria-live="polite"></p>
+                <button id="submitQuizButton" type="submit">Submit answers</button>
+            </form>
+        </dialog>
+
+        <section id="leaderboard" class="leaderboard" aria-labelledby="leaderboardTitle">
+            <div class="leaderboard-heading">
+                <div>
+                    <p class="leaderboard-eyebrow">Practice and progress</p>
+                    <h2 id="leaderboardTitle">Stars Leaderboard</h2>
+                </div>
+                <p>Earn up to 100 stars per quiz. Your best score for each quiz counts.</p>
+            </div>
+
+            <form id="leaderboardPlayerForm" class="leaderboard-player-form">
+                <label for="leaderboardPlayerName">Your name</label>
+                <input id="leaderboardPlayerName" name="playerName" type="text" maxlength="40" autocomplete="name" required>
+                <button type="submit">Join or switch player</button>
+                <p>Scores are saved in this browser.</p>
+            </form>
+
+            <div class="leaderboard-table-wrap">
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Rank</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Stars collected</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardList"></tbody>
+                </table>
+            </div>
+            <p id="leaderboardEmpty" class="leaderboard-empty" hidden>No students yet. Add your name to get started.</p>
         </section>
 
         <!-- Study Task Manager -->
         <section id="tasks" class="tasks">
-            <h2>My Study Tasks</h2>
+            <div class="task-section-heading">
+                <h2>My Study Tasks</h2>
+            </div>
 
             <p>Add tasks you need to complete.</p>
 
@@ -209,12 +469,11 @@
             </div>
         </section>
 
+        <p id="storageStatus" class="storage-status" role="status" aria-live="polite" hidden></p>
     </main>
 
-    <p id="storageStatus" class="storage-status" role="status" aria-live="polite" hidden></p>
-
     <!-- Footer -->
-    <footer>
+    <footer hidden>
         <p>Student Learning Hub &copy; 2026</p>
     </footer>
 
