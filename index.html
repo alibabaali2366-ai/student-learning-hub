@@ -4,26 +4,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Build a study rhythm that works for you with quizzes, tasks, resources, and a stars leaderboard.">
     <title>Student Learning Hub</title>
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
 
 <body>
 
     <!-- Navigation Bar -->
-    <nav class="navbar" hidden>
-        <h2>Learning Hub</h2>
-
+    <nav class="navbar" aria-label="Study hub" hidden>
+        <a class="dashboard-brand" href="#dashboard" aria-label="Learning Hub dashboard">
+            <span class="dashboard-brand-mark" aria-hidden="true">L</span>
+            <span>Learning<span>Hub</span></span>
+        </a>
         <ul>
-            <li><a href="#dashboard">Dashboard</a></li>
             <li><a href="#quizzes">Quizzes</a></li>
             <li><a href="#leaderboard">Leaderboard</a></li>
-            <li><a href="#tasks">Study Tasks</a></li>
+            <li><a href="#tasks">Study tasks</a></li>
             <li><a href="#resources">Resources</a></li>
         </ul>
-        <button id="designSettingsButton" class="design-settings-trigger" type="button" aria-haspopup="dialog" aria-controls="designDialog" aria-expanded="false">
-            Design settings
-        </button>
+        <div class="navbar-actions">
+            <a class="navbar-cta" href="#quizzes">Keep learning <span aria-hidden="true">↗</span></a>
+            <button id="designSettingsButton" class="design-settings-trigger" type="button" aria-haspopup="dialog" aria-controls="designDialog" aria-expanded="false">
+                Preferences
+            </button>
+        </div>
     </nav>
 
     <dialog id="designDialog" class="design-dialog" aria-labelledby="designDialogTitle">
@@ -58,19 +63,29 @@
             <legend>Accent color</legend>
             <div class="design-choice-row accent-choices">
                 <label class="accent-choice">
+                    <input type="radio" name="accent" value="coral">
+                    <span class="accent-swatch accent-coral" aria-hidden="true"></span>
+                    <span>Coral</span>
+                </label>
+                <label class="accent-choice">
+                    <input type="radio" name="accent" value="amber">
+                    <span class="accent-swatch accent-amber" aria-hidden="true"></span>
+                    <span>Amber</span>
+                </label>
+                <label class="accent-choice">
                     <input type="radio" name="accent" value="blue">
                     <span class="accent-swatch accent-blue" aria-hidden="true"></span>
                     <span>Blue</span>
                 </label>
                 <label class="accent-choice">
-                    <input type="radio" name="accent" value="violet">
-                    <span class="accent-swatch accent-violet" aria-hidden="true"></span>
-                    <span>Violet</span>
-                </label>
-                <label class="accent-choice">
                     <input type="radio" name="accent" value="green">
                     <span class="accent-swatch accent-green" aria-hidden="true"></span>
                     <span>Green</span>
+                </label>
+                <label class="accent-choice">
+                    <input type="radio" name="accent" value="violet">
+                    <span class="accent-swatch accent-violet" aria-hidden="true"></span>
+                    <span>Violet</span>
                 </label>
                 <label class="accent-choice">
                     <input type="radio" name="accent" value="rose">
@@ -123,25 +138,35 @@
                 </span>
                 <span>Learning<span class="welcome-brand-light">Hub</span></span>
             </a>
-            <p class="welcome-header-note"><span aria-hidden="true"></span>Your next chapter starts here</p>
+            <nav class="welcome-nav" aria-label="Welcome">
+                <a href="#welcomeFeatures">The hub</a>
+                <a href="#welcomeShowcase">How it works</a>
+                <a href="#welcomeMetrics">At a glance</a>
+            </nav>
+            <button class="welcome-nav-cta welcome-open-dashboard" type="button" aria-controls="dashboard">
+                Open your hub <span aria-hidden="true">↗</span>
+            </button>
         </header>
 
         <section class="welcome-hero" aria-labelledby="welcomeTitle">
             <div class="welcome-copy">
-                <p class="welcome-eyebrow"><span aria-hidden="true"></span>YOUR PERSONAL STUDY COMPANION</p>
-                <h1 id="welcomeTitle">Unlock Your Potential.<span>Learn Without Limits.</span></h1>
-                <p class="welcome-description">Your journey to smarter learning starts here. Practice quizzes, organize your studies, and explore learning resources all in one place.</p>
-                <button id="welcomeButton" class="welcome-cta" type="button" aria-controls="dashboard">
-                    <span>Get Started</span>
+                <p class="welcome-eyebrow"><span aria-hidden="true"></span>A LITTLE MORE FOCUS. A LOT MORE YOU.</p>
+                <h1 id="welcomeTitle">Small steps.<span>Big study energy.</span></h1>
+                <p class="welcome-description">Make space for the next good idea. Practice with quizzes, keep your tasks moving, and celebrate every bit of progress along the way.</p>
+                <div class="welcome-actions">
+                    <button id="welcomeButton" class="welcome-cta welcome-open-dashboard" type="button" aria-controls="dashboard">
+                    <span>Start learning</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <path d="M5 12h14M13 6l6 6-6 6"></path>
                     </svg>
-                </button>
+                    </button>
+                    <a class="welcome-secondary-cta" href="#welcomeShowcase">Take a quick look <span aria-hidden="true">↓</span></a>
+                </div>
                 <div class="welcome-assurance">
                     <span class="assurance-check" aria-hidden="true">
                         <svg viewBox="0 0 20 20" focusable="false"><path d="m5 10 3.2 3.2L15.5 6"></path></svg>
                     </span>
-                    <span>A focused space for every step of your learning journey</span>
+                    <span>Your tasks and scores stay saved in this browser</span>
                 </div>
             </div>
 
@@ -262,42 +287,128 @@
             </div>
         </section>
 
-        <section class="welcome-features" aria-labelledby="welcomeFeaturesTitle">
+        <section id="welcomeShowcase" class="welcome-showcase" aria-labelledby="welcomeShowcaseTitle">
+            <div class="showcase-intro">
+                <p class="feature-eyebrow">YOUR NEXT STEP, YOUR WAY</p>
+                <h2 id="welcomeShowcaseTitle">A study space that moves <em>with you.</em></h2>
+                <p>Pick a focus to see how the hub helps you turn a big goal into a few doable steps.</p>
+                <div class="showcase-tabs" role="tablist" aria-label="Explore study hub features">
+                    <button id="showcaseTabQuizzes" class="showcase-tab" type="button" role="tab" aria-selected="true" aria-controls="showcasePanel" tabindex="0" data-showcase-tab="quizzes">Quizzes</button>
+                    <button id="showcaseTabTasks" class="showcase-tab" type="button" role="tab" aria-selected="false" aria-controls="showcasePanel" tabindex="-1" data-showcase-tab="tasks">Study tasks</button>
+                    <button id="showcaseTabStars" class="showcase-tab" type="button" role="tab" aria-selected="false" aria-controls="showcasePanel" tabindex="-1" data-showcase-tab="stars">Stars</button>
+                </div>
+            </div>
+            <article id="showcasePanel" class="showcase-panel" role="tabpanel" aria-labelledby="showcaseTabQuizzes" tabindex="0">
+                <div class="showcase-panel-top">
+                    <span><i aria-hidden="true"></i> A QUICK PEEK INSIDE</span>
+                    <span class="showcase-sparkle" aria-hidden="true">✦</span>
+                </div>
+                <p id="showcaseKicker" class="showcase-kicker">MAKE IT YOURS</p>
+                <h3 id="showcaseTitle">Start with a subject you love.</h3>
+                <p id="showcaseDescription" class="showcase-description">Choose Mathematics, Science, or Computer Studies, then add chapters whenever you are ready.</p>
+                <div class="showcase-demo-row">
+                    <span id="showcaseNumber" class="showcase-number">01</span>
+                    <span>
+                        <strong id="showcaseFootTitle">Three subjects to explore</strong>
+                        <small id="showcaseFootNote">Build your own learning path</small>
+                    </span>
+                    <span class="showcase-arrow" aria-hidden="true">↗</span>
+                </div>
+                <div class="showcase-panel-footer">
+                    <span id="showcaseFooterText">Start simple. Keep going.</span>
+                    <span class="showcase-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                </div>
+            </article>
+        </section>
+
+        <section id="welcomeFeatures" class="welcome-features" aria-labelledby="welcomeFeaturesTitle">
             <div class="welcome-feature-heading">
                 <div>
-                    <p class="feature-eyebrow">EVERYTHING IN ONE PLACE</p>
-                    <h2 id="welcomeFeaturesTitle">A smarter way to move forward.</h2>
+                    <p class="feature-eyebrow">GOOD TOOLS. GOOD MOMENTUM.</p>
+                    <h2 id="welcomeFeaturesTitle">Your whole study routine, in one place.</h2>
                 </div>
-                <p>Build momentum with simple tools designed to support the way you learn.</p>
+                <p>Made for real-life study sessions: flexible, focused, and easy to pick back up.</p>
             </div>
             <div class="welcome-feature-grid">
                 <article class="welcome-feature-card">
                     <span class="feature-icon feature-icon-blue" aria-hidden="true">
                         <svg viewBox="0 0 24 24" focusable="false"><rect x="5" y="3.5" width="14" height="17" rx="2.5"></rect><path d="M9 8h6M9 12h2M14 12l1.4 1.4L18 11M9 16h6"></path></svg>
                     </span>
-                    <h3>Quizzes</h3>
-                    <p>Test your knowledge and strengthen your understanding with interactive quizzes.</p>
+                    <p class="feature-card-number">01 / PRACTICE</p>
+                    <h3>Quizzes that add up</h3>
+                    <p>Organize practice by subject and chapter, then earn stars for what you know.</p>
                 </article>
                 <article class="welcome-feature-card">
                     <span class="feature-icon feature-icon-mint" aria-hidden="true">
                         <svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="5" width="16" height="16" rx="2.5"></rect><path d="M8 3.5v3M16 3.5v3M4 9h16M8 13l1.5 1.5L12 12M14 14h3"></path></svg>
                     </span>
-                    <h3>Study Tasks</h3>
-                    <p>Stay organized and manage your study activities effectively.</p>
+                    <p class="feature-card-number">02 / FOCUS</p>
+                    <h3>Tasks that feel doable</h3>
+                    <p>Keep your next steps in sight and tick them off as you go.</p>
                 </article>
                 <article class="welcome-feature-card">
                     <span class="feature-icon feature-icon-lilac" aria-hidden="true">
                         <svg viewBox="0 0 24 24" focusable="false"><path d="M3.5 5.5c3.2-.9 6-.4 8.5 1.4v13c-2.5-1.8-5.3-2.3-8.5-1.4v-13ZM20.5 5.5c-3.2-.9-6-.4-8.5 1.4v13c2.5-1.8 5.3-2.3 8.5-1.4v-13Z"></path><path d="M12 7v13"></path></svg>
                     </span>
-                    <h3>Learning Resources</h3>
-                    <p>Explore useful study materials and learning resources in one place.</p>
+                    <p class="feature-card-number">03 / CELEBRATE</p>
+                    <h3>Stars worth collecting</h3>
+                    <p>Build a personal score, see your rank, and celebrate every quiz you finish.</p>
+                </article>
+                <article class="welcome-feature-card">
+                    <span class="feature-icon feature-icon-amber" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false"><path d="M4 5.5c3.1-.9 5.8-.4 8 1.4v13c-2.2-1.8-4.9-2.3-8-1.4v-13ZM20 5.5c-3.1-.9-5.8-.4-8 1.4v13c2.2-1.8 4.9-2.3 8-1.4v-13Z"></path><path d="M12 7v13"></path></svg>
+                    </span>
+                    <p class="feature-card-number">04 / EXPLORE</p>
+                    <h3>Resources close by</h3>
+                    <p>Keep useful learning materials one click away when you need a little extra help.</p>
                 </article>
             </div>
         </section>
 
+        <section id="welcomeMetrics" class="welcome-metrics" aria-labelledby="welcomeMetricsTitle">
+            <div class="metrics-copy">
+                <p class="feature-eyebrow">BUILT FOR YOUR NEXT WIN</p>
+                <h2 id="welcomeMetricsTitle">Small wins make a <em>big difference.</em></h2>
+            </div>
+            <div class="metrics-grid">
+                <article class="metric-card">
+                    <strong>03</strong>
+                    <span>subjects to explore</span>
+                </article>
+                <article class="metric-card">
+                    <strong>100</strong>
+                    <span>stars in a perfect quiz</span>
+                </article>
+                <article class="metric-card">
+                    <strong>YOURS</strong>
+                    <span>progress saved in this browser</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="welcome-closing" aria-labelledby="welcomeClosingTitle">
+            <div>
+                <p class="feature-eyebrow">READY WHEN YOU ARE</p>
+                <h2 id="welcomeClosingTitle">Make today your <em>starting point.</em></h2>
+                <p>No perfect plan needed. Just one small step.</p>
+            </div>
+            <button class="welcome-cta welcome-open-dashboard" type="button" aria-controls="dashboard">
+                <span>Open your study hub</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M5 12h14M13 6l6 6-6 6"></path>
+                </svg>
+            </button>
+        </section>
+
         <footer class="welcome-footer">
-            <span>Make today a little more curious.</span>
-            <span>STUDENT LEARNING HUB</span>
+            <a class="footer-brand" href="#welcomeScreen">Learning<span>Hub</span></a>
+            <p>Made for curious minds and the progress they make.</p>
+            <nav aria-label="Footer">
+                <a href="#welcomeFeatures">The hub</a>
+                <a href="#welcomeShowcase">How it works</a>
+                <a href="#welcomeMetrics">At a glance</a>
+            </nav>
+            <span class="footer-copyright">© 2026 Student Learning Hub</span>
         </footer>
     </main>
 
@@ -473,8 +584,10 @@
     </main>
 
     <!-- Footer -->
-    <footer hidden>
-        <p>Student Learning Hub &copy; 2026</p>
+    <footer class="dashboard-footer" hidden>
+        <span>Learning<span>Hub</span></span>
+        <p>Keep showing up. The progress will follow.</p>
+        <a href="#dashboard">Back to top ↑</a>
     </footer>
 
     <script src="script.js" defer></script>

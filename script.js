@@ -7,11 +7,11 @@ window.scrollTo(0, 0);
 const initialSectionId = window.location.hash.slice(1);
 const dashboardSectionIds = ["dashboard", "quizzes", "leaderboard", "tasks", "resources"];
 
-const welcomeButton = document.getElementById("welcomeButton");
+const welcomeButtons = document.querySelectorAll(".welcome-open-dashboard");
 const welcomeScreen = document.getElementById("welcomeScreen");
 const dashboard = document.getElementById("dashboard");
 const navbar = document.querySelector(".navbar");
-const footer = document.querySelector("footer");
+const footer = document.querySelector(".dashboard-footer");
 
 function revealDashboard() {
     welcomeScreen.hidden = true;
@@ -37,14 +37,117 @@ if (dashboardSectionIds.includes(initialSectionId)) {
     window.scrollTo(0, 0);
 }
 
-welcomeButton.addEventListener("click", function () {
+function openDashboard() {
     revealDashboard();
     dashboard.focus({ preventScroll: true });
     dashboard.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "start"
     });
+}
+
+welcomeButtons.forEach(function (button) {
+    button.addEventListener("click", openDashboard);
 });
+
+const showcaseContent = {
+    quizzes: {
+        kicker: "MAKE IT YOURS",
+        title: "Start with a subject you love.",
+        description: "Choose Mathematics, Science, or Computer Studies, then add chapters whenever you are ready.",
+        number: "01",
+        footTitle: "Three subjects to explore",
+        footNote: "Build your own learning path",
+        footer: "Start simple. Keep going."
+    },
+    tasks: {
+        kicker: "KEEP YOUR NEXT STEP CLOSE",
+        title: "Turn a big goal into one small task.",
+        description: "Write down what matters today, check it off when it is done, and keep your focus moving.",
+        number: "02",
+        footTitle: "A calmer way to stay on track",
+        footNote: "Add tasks, then check them off",
+        footer: "One thing at a time is plenty."
+    },
+    stars: {
+        kicker: "CELEBRATE THE PRACTICE",
+        title: "Your effort deserves a little sparkle.",
+        description: "Each quiz has a 100-star pool. Your best score for each quiz counts toward your total.",
+        number: "03",
+        footTitle: "Your best score counts",
+        footNote: "Up to 100 stars per quiz",
+        footer: "Progress saved in this browser."
+    }
+};
+const showcaseTabs = Array.from(document.querySelectorAll("[data-showcase-tab]"));
+const showcasePanel = document.getElementById("showcasePanel");
+
+function selectShowcaseTab(tab, moveFocus) {
+    const selectedContent = showcaseContent[tab.dataset.showcaseTab];
+    if (!selectedContent) {
+        return;
+    }
+
+    showcaseTabs.forEach(function (item) {
+        const selected = item === tab;
+        item.setAttribute("aria-selected", String(selected));
+        item.tabIndex = selected ? 0 : -1;
+    });
+
+    showcasePanel.setAttribute("aria-labelledby", tab.id);
+    document.getElementById("showcaseKicker").textContent = selectedContent.kicker;
+    document.getElementById("showcaseTitle").textContent = selectedContent.title;
+    document.getElementById("showcaseDescription").textContent = selectedContent.description;
+    document.getElementById("showcaseNumber").textContent = selectedContent.number;
+    document.getElementById("showcaseFootTitle").textContent = selectedContent.footTitle;
+    document.getElementById("showcaseFootNote").textContent = selectedContent.footNote;
+    document.getElementById("showcaseFooterText").textContent = selectedContent.footer;
+
+    if (moveFocus) {
+        tab.focus();
+    }
+}
+
+showcaseTabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () {
+        selectShowcaseTab(tab, false);
+    });
+    tab.addEventListener("keydown", function (event) {
+        let nextIndex = index;
+        if (event.key === "ArrowRight") {
+            nextIndex = (index + 1) % showcaseTabs.length;
+        } else if (event.key === "ArrowLeft") {
+            nextIndex = (index - 1 + showcaseTabs.length) % showcaseTabs.length;
+        } else if (event.key === "Home") {
+            nextIndex = 0;
+        } else if (event.key === "End") {
+            nextIndex = showcaseTabs.length - 1;
+        } else {
+            return;
+        }
+        event.preventDefault();
+        selectShowcaseTab(showcaseTabs[nextIndex], true);
+    });
+});
+
+if (welcomeScreen && !welcomeScreen.hidden &&
+    "IntersectionObserver" in window &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const revealObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".welcome-showcase, .welcome-features, .welcome-metrics, .welcome-closing")
+        .forEach(function (section) {
+            section.classList.add("reveal-on-scroll");
+            revealObserver.observe(section);
+        });
+}
 
 // 2. Study Task Manager
 const taskInput = document.getElementById("taskInput");
@@ -57,12 +160,12 @@ const designSettingsButton = document.getElementById("designSettingsButton");
 const storageStatus = document.getElementById("storageStatus");
 const defaultDesignSettings = {
     theme: "light",
-    accent: "blue",
+    accent: "coral",
     layout: "comfortable"
 };
 const designOptions = {
     theme: ["light", "dark"],
-    accent: ["blue", "violet", "green", "rose"],
+    accent: ["coral", "amber", "blue", "green", "violet", "rose"],
     layout: ["comfortable", "compact", "wide"]
 };
 const storageReadFailureNotice = "Your browser blocked saved data. Changes will only last for this visit.";

@@ -15,6 +15,10 @@ For access from another device on a trusted Wi-Fi network, set `HOST` in `.env` 
 
 Add or switch the active player in the Stars Leaderboard; quiz results award up to 100 stars per quiz, and only each player's best attempt per quiz counts. Quiz chapters, tasks, preferences, and leaderboard scores are saved in your browser. Leaderboard entries are local to each browser and are not shared across devices.
 
+## Customize the landing page
+
+Edit the headline and feature copy in `index.html`. The interactive showcase tab content is grouped in the `showcaseContent` object in `script.js`. Adjust the default palette and accent choices in `style.css` and the design settings in `index.html`.
+
 Run the server tests with:
 
 ```powershell
