@@ -31,3 +31,12 @@ The root `render.yaml` configures a Node web service. Render terminates public H
 
 1. Connect the GitHub repository to Render and deploy the Blueprint.
 2. Use the Render service URL for the hosted app.
+
+## Deploy on Cloudflare Pages
+
+Cloudflare Pages hosts the app independently of your computer, so it remains reachable while your computer is asleep. Connect this GitHub repository to Cloudflare Pages and set:
+
+- Build command: `npm run build:pages`
+- Build output directory: `dist`
+
+The build publishes only the static app files and security headers; it does not include local configuration, certificates, or the development server. Tasks, quiz chapters, preferences, and scores are still saved in each visitor's browser and are not shared across devices.

@@ -2,6 +2,7 @@
   "name": "student-learning-hub",
   "private": true,
   "scripts": {
+    "build:pages": "node scripts/build-pages.js",
     "start": "node server.js",
     "test": "node --test"
   },
