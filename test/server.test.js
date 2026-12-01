@@ -60,6 +60,32 @@ test("redirects HTTP requests to the configured HTTPS origin", async function ()
     }
 });
 
+test("can bind redirects on all interfaces while retaining the HTTPS origin", async function () {
+    const server = createRedirectServer("192.168.0.103", 8443, "0.0.0.0");
+    await new Promise(function (resolve, reject) {
+        server.once("error", reject);
+        server.listen(0, server.listenHost, resolve);
+    });
+
+    try {
+        const response = await fetch("http://127.0.0.1:" + server.address().port + "/welcome", {
+            redirect: "manual"
+        });
+        assert.equal(response.status, 308);
+        assert.equal(response.headers.get("location"), "https://192.168.0.103:8443/welcome");
+    } finally {
+        await new Promise(function (resolve, reject) {
+            server.close(function (error) {
+                if (error) {
+                    reject(error);
+                } else {
+                    resolve();
+                }
+            });
+        });
+    }
+});
+
 test("adds HSTS only when the trusted platform reports HTTPS", async function () {
     const server = createPlatformServer();
     await new Promise(function (resolve, reject) {
@@ -119,6 +145,9 @@ test("serves app assets but does not expose server or environment files", async 
         assert.match(stylesheet.headers.get("content-security-policy"), /connect-src 'none'/);
         assert.match(stylesheet.headers.get("content-security-policy"), /form-action 'self'/);
         assert.equal(stylesheet.headers.get("strict-transport-security"), null);
+
+        const resource = await fetch(baseUrl + "/resources/class-10-math-vacation-homework-2026.pdf");
+        assert.equal(resource.status, 404);
 
         const serverSource = await fetch(baseUrl + "/server.js");
         assert.equal(serverSource.status, 404);

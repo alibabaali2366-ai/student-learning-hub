@@ -10,8 +10,7 @@ const STATIC_FILES = new Map([
     ["/", path.join(ROOT, "index.html")],
     ["/index.html", path.join(ROOT, "index.html")],
     ["/style.css", path.join(ROOT, "style.css")],
-    ["/script.js", path.join(ROOT, "script.js")],
-    ["/resources/class-10-math-vacation-homework-2026.pdf", path.join(ROOT, "resources", "class-10-math-vacation-homework-2026.pdf")]
+    ["/script.js", path.join(ROOT, "script.js")]
 ]);
 
 if (typeof process.loadEnvFile === "function") {
@@ -92,7 +91,7 @@ async function serveStatic(request, response, pathname) {
     response.writeHead(200, {
         "Content-Type": getContentType(filePath),
         "Content-Length": content.length,
-        "Cache-Control": path.extname(filePath) === ".pdf" ? "private, max-age=300" : "no-cache"
+        "Cache-Control": "no-store"
     });
     response.end(request.method === "HEAD" ? undefined : content);
 }
@@ -131,13 +130,13 @@ function createPlatformServer() {
     return http.createServer(createRequestHandler({ trustForwardedProto: true }));
 }
 
-function createRedirectServer(host, httpsPort) {
+function createRedirectServer(host, httpsPort, bindHost) {
     const secureOrigin = new URL("https://" + host + ":" + httpsPort);
-    return http.createServer(function (request, response) {
+    const redirectServer = http.createServer(function (request, response) {
         setSecurityHeaders(response, request, false);
         let url;
         try {
-            url = new URL(request.url, "http://" + host);
+            url = new URL(request.url, "http://" + (host || "127.0.0.1"));
         } catch (error) {
             sendError(response, 400, "invalid_url", "The request URL is invalid.");
             return;
@@ -148,6 +147,8 @@ function createRedirectServer(host, httpsPort) {
         });
         response.end();
     });
+    redirectServer.listenHost = bindHost || host;
+    return redirectServer;
 }
 
 if (require.main === module) {
@@ -187,7 +188,8 @@ if (require.main === module) {
         }
         if (tlsOptions) {
             const secureServer = createServer(tlsOptions);
-            const redirectServer = createRedirectServer(host, httpsPort);
+            const listenHost = "0.0.0.0";
+            const redirectServer = createRedirectServer(host, httpsPort, listenHost);
             function stopServers(error) {
                 console.error("Could not start the Student Learning Hub server.", error);
                 if (secureServer.listening) {
@@ -200,10 +202,10 @@ if (require.main === module) {
             }
             secureServer.on("error", stopServers);
             redirectServer.on("error", stopServers);
-            secureServer.listen(httpsPort, host, function () {
+            secureServer.listen(httpsPort, listenHost, function () {
                 console.log("Student Learning Hub server listening at https://" + host + ":" + httpsPort);
             });
-            redirectServer.listen(httpPort, host, function () {
+            redirectServer.listen(httpPort, redirectServer.listenHost, function () {
                 console.log("HTTP requests redirect to HTTPS at https://" + host + ":" + httpsPort);
             });
         }
