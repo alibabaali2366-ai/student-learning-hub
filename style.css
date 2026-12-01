@@ -194,23 +194,12 @@ main {
 }
 
 .welcome-brand-icon {
-    display: grid;
+    display: block;
     width: 38px;
     height: 38px;
-    place-items: center;
-    color: #ffffff;
-    background: linear-gradient(145deg, #438df0, #2059b4);
+    flex: 0 0 auto;
     border-radius: 12px;
-    box-shadow: 0 7px 16px rgba(37, 100, 188, 0.23);
-}
-
-.welcome-brand-icon svg {
-    width: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.7;
+    object-fit: cover;
 }
 
 .welcome-brand-light {
@@ -891,6 +880,12 @@ main {
     gap: 8px;
 }
 
+.quiz-subject-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
 .quiz-subject-button,
 .chapter-button {
     width: 100%;
@@ -911,6 +906,11 @@ main {
     border-color: var(--accent);
 }
 
+.quiz-subject-grid .quiz-subject-button {
+    justify-content: flex-start;
+    min-height: 52px;
+}
+
 .subject-chapter-count {
     flex-shrink: 0;
     color: var(--muted);
@@ -918,7 +918,25 @@ main {
 }
 
 .quiz-workspace-heading {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
     margin-bottom: 20px;
+}
+
+.quiz-back-button {
+    min-height: 0;
+    padding: 0;
+    color: var(--accent);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-weight: 700;
+}
+
+.quiz-back-button:hover {
+    text-decoration: underline;
 }
 
 .quiz-workspace-heading h3 {
@@ -1884,14 +1902,11 @@ body[data-theme="dark"] .welcome-screen {
 .welcome-brand-icon {
     width: 42px;
     height: 42px;
-    color: #fffaf1;
-    background: var(--accent);
     border-radius: 14px;
-    box-shadow: 0 8px 18px rgba(201, 72, 48, 0.22);
 }
 
 .welcome-brand-light,
-.footer-brand span {
+.footer-brand > span > span {
     color: var(--accent);
 }
 
@@ -2498,10 +2513,21 @@ body[data-theme="dark"] .welcome-closing {
 }
 
 .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
     color: var(--heading);
     font-size: 18px;
     font-weight: 700;
     text-decoration: none;
+}
+
+.footer-brand-icon {
+    display: block;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    border-radius: 10px;
 }
 
 .welcome-footer > p {
@@ -2562,15 +2588,12 @@ body[data-theme="dark"] .welcome-closing {
 }
 
 .dashboard-brand-mark {
-    display: grid;
+    display: block;
     width: 37px;
     height: 37px;
-    place-items: center;
-    color: #fffaf1;
-    background: var(--accent);
+    flex: 0 0 auto;
     border-radius: 12px;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 21px;
+    object-fit: cover;
 }
 
 .navbar ul {
@@ -2878,14 +2901,27 @@ main#dashboard {
     font-size: 12px;
 }
 
-.dashboard-footer > span {
+.dashboard-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex: 0 0 auto;
     color: var(--heading);
     font-family: Georgia, "Times New Roman", serif;
     font-size: 17px;
     font-weight: 700;
+    text-decoration: none;
 }
 
-.dashboard-footer > span > span {
+.dashboard-footer-brand img {
+    display: block;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    border-radius: 10px;
+}
+
+.dashboard-footer-brand > span > span {
     color: var(--accent);
 }
 

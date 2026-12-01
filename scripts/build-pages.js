@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const outputDirectory = path.join(root, "dist");
-const publicFiles = ["index.html", "style.css", "script.js", "_headers"];
+const publicFiles = ["index.html", "style.css", "script.js", "logo.svg", "_headers"];
 const headers = [
     "/*",
     "  X-Content-Type-Options: nosniff",
@@ -32,7 +32,7 @@ if (fs.existsSync(outputDirectory)) {
     fs.mkdirSync(outputDirectory);
 }
 
-["index.html", "style.css", "script.js"].forEach(function (name) {
+["index.html", "style.css", "script.js", "logo.svg"].forEach(function (name) {
     fs.copyFileSync(path.join(root, name), path.join(outputDirectory, name));
 });
 fs.writeFileSync(path.join(outputDirectory, "_headers"), headers);

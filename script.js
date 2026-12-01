@@ -207,12 +207,35 @@ const quizContent = {
     science: {},
     computerStudies: {}
 };
-const quizSubjects = [
+const scienceGroupSubjects = [
+    { id: "biology", name: "Biology", description: "Explore living systems and the natural world." },
     { id: "mathematics", name: "Mathematics", description: "Practice problem solving, numbers, and equations." },
+    { id: "higherMathematics", name: "Higher Mathematics", description: "Build confidence with advanced mathematical ideas." },
+    { id: "chemistry", name: "Chemistry", description: "Explore matter, reactions, and chemical principles." },
+    { id: "physics", name: "Physics", description: "Study motion, energy, forces, and the physical world." },
+    { id: "bangladeshGlobalStudies", name: "Bangladesh and Global Studies (BGS)", description: "Learn about Bangladesh, society, and the wider world." },
+    { id: "bangla-1", name: "Bangla-1", description: "Practice Bangla language and literature." },
+    { id: "bangla-2", name: "Bangla-2", description: "Practice Bangla language and literature." },
+    { id: "english-1", name: "English-1", description: "Practice English language and literature." },
+    { id: "english-2", name: "English-2", description: "Practice English language and literature." },
+    { id: "ict", name: "ICT", description: "Explore information and communication technology." },
+    { id: "islam", name: "Islam", description: "Study Islamic knowledge and values." }
+];
+const quizSubjects = scienceGroupSubjects.concat([
     { id: "science", name: "Science", description: "Explore scientific ideas through chapter quizzes." },
     { id: "computerStudies", name: "Computer Studies", description: "Build digital knowledge with focused practice." }
+]);
+const quizGroups = [
+    { id: "science", name: "Science", subjects: scienceGroupSubjects },
+    { id: "businessStudies", name: "Business Studies", subjects: [] }
 ];
-const quizSubjectList = document.getElementById("quizSubjectList");
+const quizGroupList = document.getElementById("quizGroupList");
+const quizGroupPlaceholder = document.getElementById("quizGroupPlaceholder");
+const quizGroupSubjectPage = document.getElementById("quizGroupSubjectPage");
+const quizGroupSubjectDescription = document.getElementById("quizGroupSubjectDescription");
+const quizGroupSubjectList = document.getElementById("quizGroupSubjectList");
+const quizSubjectWorkspace = document.getElementById("quizSubjectWorkspace");
+const backToGroupSubjectsButton = document.getElementById("backToGroupSubjectsButton");
 const quizSubjectCount = document.getElementById("quizSubjectCount");
 const completedQuizzesCount = document.getElementById("completedQuizzesCount");
 const selectedSubjectLabel = document.getElementById("selectedSubjectLabel");
@@ -238,7 +261,8 @@ const quizzesPerPage = 20;
 const leaderboardStorageKey = "starsLeaderboard";
 const activePlayerStorageKey = "activeLeaderboardPlayer";
 let chaptersBySubject = {};
-let selectedSubjectId = quizSubjects[0].id;
+let selectedGroupId = null;
+let selectedSubjectId = null;
 let selectedChapterId = null;
 let currentQuiz = null;
 let currentQuizKey = null;
@@ -249,7 +273,7 @@ let activeLeaderboardPlayerId = null;
 quizSubjects.forEach(function (subject) {
     chaptersBySubject[subject.id] = [];
 });
-quizSubjectCount.textContent = String(quizSubjects.length);
+quizSubjectCount.textContent = String(scienceGroupSubjects.length);
 
 function getChaptersForSubject(subjectId) {
     return chaptersBySubject[subjectId] || [];
@@ -589,22 +613,30 @@ function getQuizContent(subjectId, chapterId, quizNumber) {
     return quiz;
 }
 
+function createQuizGroupButton(group) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "quiz-subject-button quiz-group-button";
+    button.textContent = group.name;
+    button.setAttribute("aria-pressed", String(group.id === selectedGroupId));
+    button.classList.toggle("is-selected", group.id === selectedGroupId);
+    button.addEventListener("click", function () {
+        selectedGroupId = group.id;
+        selectedSubjectId = null;
+        selectedChapterId = null;
+        renderQuizLibrary();
+    });
+
+    return button;
+}
+
 function createQuizSubjectButton(subject) {
-    const chapterCount = getChaptersForSubject(subject.id).length;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "quiz-subject-button";
+    button.textContent = subject.name;
     button.setAttribute("aria-pressed", String(subject.id === selectedSubjectId));
     button.classList.toggle("is-selected", subject.id === selectedSubjectId);
-
-    const name = document.createElement("span");
-    name.textContent = subject.name;
-    const count = document.createElement("span");
-    count.className = "subject-chapter-count";
-    count.textContent = String(chapterCount) + (chapterCount === 1 ? " chapter" : " chapters");
-
-    button.appendChild(name);
-    button.appendChild(count);
     button.addEventListener("click", function () {
         selectedSubjectId = subject.id;
         selectedChapterId = null;
@@ -615,19 +647,45 @@ function createQuizSubjectButton(subject) {
 }
 
 function renderQuizLibrary() {
-    const subject = quizSubjects.find(function (item) {
-        return item.id === selectedSubjectId;
+    quizGroupList.replaceChildren();
+    quizGroups.forEach(function (group) {
+        quizGroupList.appendChild(createQuizGroupButton(group));
     });
 
-    if (!subject) {
-        console.error("The selected quiz subject does not exist.");
+    const selectedGroup = quizGroups.find(function (group) {
+        return group.id === selectedGroupId;
+    });
+    quizGroupPlaceholder.hidden = Boolean(selectedGroup);
+    quizGroupSubjectPage.hidden = !selectedGroup || Boolean(selectedSubjectId);
+    quizSubjectWorkspace.hidden = !selectedSubjectId;
+
+    if (!selectedGroup) {
         return;
     }
 
-    quizSubjectList.replaceChildren();
-    quizSubjects.forEach(function (item) {
-        quizSubjectList.appendChild(createQuizSubjectButton(item));
+    quizGroupSubjectList.replaceChildren();
+    if (selectedGroup.subjects.length === 0) {
+        quizGroupSubjectDescription.textContent = "No subjects are available in this group yet.";
+    } else {
+        quizGroupSubjectDescription.textContent = "Choose a subject to open its quiz library.";
+        selectedGroup.subjects.forEach(function (subject) {
+            quizGroupSubjectList.appendChild(createQuizSubjectButton(subject));
+        });
+    }
+
+    if (!selectedSubjectId) {
+        return;
+    }
+
+    const subject = selectedGroup.subjects.find(function (item) {
+        return item.id === selectedSubjectId;
     });
+    if (!subject) {
+        console.error("The selected quiz subject does not belong to the selected group.");
+        selectedSubjectId = null;
+        renderQuizLibrary();
+        return;
+    }
 
     selectedSubjectLabel.textContent = "Selected subject";
     selectedSubjectTitle.textContent = subject.name;
@@ -668,6 +726,11 @@ function renderQuizLibrary() {
     });
     renderQuizSlots(selectedChapter);
 }
+
+backToGroupSubjectsButton.addEventListener("click", function () {
+    selectedSubjectId = null;
+    renderQuizLibrary();
+});
 
 function renderQuizSlots(chapter, pageNumber) {
     quizListPanel.replaceChildren();

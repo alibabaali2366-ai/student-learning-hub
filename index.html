@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Build a study rhythm that works for you with quizzes, tasks, resources, and a stars leaderboard.">
     <title>Student Learning Hub</title>
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 
 <body>
@@ -14,7 +15,7 @@
     <!-- Navigation Bar -->
     <nav class="navbar" aria-label="Study hub" hidden>
         <a class="dashboard-brand" href="#dashboard" aria-label="Learning Hub dashboard">
-            <span class="dashboard-brand-mark" aria-hidden="true">L</span>
+            <img class="dashboard-brand-mark" src="logo.svg" alt="" aria-hidden="true">
             <span>Learning<span>Hub</span></span>
         </a>
         <ul>
@@ -129,13 +130,7 @@
         <div class="welcome-atmosphere" aria-hidden="true"></div>
         <header class="welcome-header">
             <a class="welcome-brand" href="#welcomeScreen" aria-label="Student Learning Hub home">
-                <span class="welcome-brand-icon" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" focusable="false">
-                        <path d="M5 8.5c4.1-.9 7.7-.2 11 2.1v15c-3.3-2.3-6.9-3-11-2.1v-15Z"></path>
-                        <path d="M27 8.5c-4.1-.9-7.7-.2-11 2.1v15c3.3-2.3 6.9-3 11-2.1v-15Z"></path>
-                        <path d="M16 10.6v15"></path>
-                    </svg>
-                </span>
+                <img class="welcome-brand-icon" src="logo.svg" alt="" aria-hidden="true">
                 <span>Learning<span class="welcome-brand-light">Hub</span></span>
             </a>
             <nav class="welcome-nav" aria-label="Welcome">
@@ -401,7 +396,10 @@
         </section>
 
         <footer class="welcome-footer">
-            <a class="footer-brand" href="#welcomeScreen">Learning<span>Hub</span></a>
+            <a class="footer-brand" href="#welcomeScreen" aria-label="Student Learning Hub home">
+                <img class="footer-brand-icon" src="logo.svg" alt="" aria-hidden="true">
+                <span>Learning<span>Hub</span></span>
+            </a>
             <p>Made for curious minds and the progress they make.</p>
             <nav aria-label="Footer">
                 <a href="#welcomeFeatures">The hub</a>
@@ -417,7 +415,7 @@
         <!-- Statistics -->
         <section class="stats">
             <div class="stat-card">
-                <h3 id="quizSubjectCount">3</h3>
+                <h3 id="quizSubjectCount">12</h3>
                 <p>Quiz Subjects</p>
             </div>
 
@@ -439,44 +437,58 @@
                     <p class="quiz-eyebrow">Practice and progress</p>
                     <h2>Quiz Library</h2>
                 </div>
-                <p>Choose a subject, open a chapter, and work through its quizzes at your own pace.</p>
+                <p>Choose a group, select a subject, and work through its quizzes at your own pace.</p>
             </div>
 
             <div class="quiz-library-layout">
-                <aside class="quiz-sidebar" aria-label="Quiz subjects">
-                    <h3>Subjects</h3>
-                    <div id="quizSubjectList" class="quiz-subject-list"></div>
+                <aside class="quiz-sidebar" aria-label="Quiz groups">
+                    <h3>Groups</h3>
+                    <div id="quizGroupList" class="quiz-subject-list"></div>
                 </aside>
 
                 <div class="quiz-workspace">
-                    <div class="quiz-workspace-heading">
-                        <div>
-                            <p id="selectedSubjectLabel" class="quiz-eyebrow"></p>
-                            <h3 id="selectedSubjectTitle"></h3>
-                            <p id="selectedSubjectDescription" class="quiz-muted"></p>
-                        </div>
+                    <div id="quizGroupPlaceholder" class="quiz-empty-state quiz-group-placeholder">
+                        <h3>Choose a group</h3>
+                        <p>Select a group to view its subjects.</p>
                     </div>
 
-                    <form id="chapterForm" class="chapter-form">
-                        <label for="chapterName">Add a chapter</label>
-                        <div class="chapter-input-row">
-                            <input id="chapterName" name="chapterName" type="text" maxlength="80" placeholder="For example, Chapter 1" required>
-                            <button type="submit">Add Chapter</button>
-                        </div>
-                    </form>
+                    <section id="quizGroupSubjectPage" class="quiz-group-subject-page" aria-labelledby="quizGroupSubjectTitle" hidden>
+                        <h3 id="quizGroupSubjectTitle">Subject</h3>
+                        <p id="quizGroupSubjectDescription" class="quiz-muted"></p>
+                        <div id="quizGroupSubjectList" class="quiz-subject-grid"></div>
+                    </section>
 
-                    <div class="quiz-chapter-layout">
-                        <nav class="chapter-navigation" aria-label="Chapters">
-                            <h4>Chapters</h4>
-                            <div id="quizChapterList" class="quiz-chapter-list"></div>
-                        </nav>
-
-                        <section id="quizListPanel" class="quiz-list-panel" aria-live="polite">
-                            <div class="quiz-empty-state">
-                                <h4>Select or add a chapter</h4>
-                                <p>Each chapter has space for 100 quizzes. Quiz content can be added when it is ready.</p>
+                    <div id="quizSubjectWorkspace" hidden>
+                        <div class="quiz-workspace-heading">
+                            <button id="backToGroupSubjectsButton" class="quiz-back-button" type="button">← Back to subjects</button>
+                            <div>
+                                <p id="selectedSubjectLabel" class="quiz-eyebrow"></p>
+                                <h3 id="selectedSubjectTitle"></h3>
+                                <p id="selectedSubjectDescription" class="quiz-muted"></p>
                             </div>
-                        </section>
+                        </div>
+
+                        <form id="chapterForm" class="chapter-form">
+                            <label for="chapterName">Add a chapter</label>
+                            <div class="chapter-input-row">
+                                <input id="chapterName" name="chapterName" type="text" maxlength="80" placeholder="For example, Chapter 1" required>
+                                <button type="submit">Add Chapter</button>
+                            </div>
+                        </form>
+
+                        <div class="quiz-chapter-layout">
+                            <nav class="chapter-navigation" aria-label="Chapters">
+                                <h4>Chapters</h4>
+                                <div id="quizChapterList" class="quiz-chapter-list"></div>
+                            </nav>
+
+                            <section id="quizListPanel" class="quiz-list-panel" aria-live="polite">
+                                <div class="quiz-empty-state">
+                                    <h4>Select or add a chapter</h4>
+                                    <p>Each chapter has space for 100 quizzes. Quiz content can be added when it is ready.</p>
+                                </div>
+                            </section>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -566,7 +578,10 @@
 
     <!-- Footer -->
     <footer class="dashboard-footer" hidden>
-        <span>Learning<span>Hub</span></span>
+        <a class="dashboard-footer-brand" href="#dashboard" aria-label="Learning Hub dashboard">
+            <img src="logo.svg" alt="" aria-hidden="true">
+            <span>Learning<span>Hub</span></span>
+        </a>
         <p>Keep showing up. The progress will follow.</p>
         <a href="#dashboard">Back to top ↑</a>
     </footer>

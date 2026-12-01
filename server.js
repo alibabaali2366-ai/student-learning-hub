@@ -10,7 +10,8 @@ const STATIC_FILES = new Map([
     ["/", path.join(ROOT, "index.html")],
     ["/index.html", path.join(ROOT, "index.html")],
     ["/style.css", path.join(ROOT, "style.css")],
-    ["/script.js", path.join(ROOT, "script.js")]
+    ["/script.js", path.join(ROOT, "script.js")],
+    ["/logo.svg", path.join(ROOT, "logo.svg")]
 ]);
 
 if (typeof process.loadEnvFile === "function") {
@@ -30,6 +31,7 @@ function getContentType(filePath) {
         ".html": "text/html; charset=utf-8",
         ".css": "text/css; charset=utf-8",
         ".js": "text/javascript; charset=utf-8",
+        ".svg": "image/svg+xml",
         ".pdf": "application/pdf"
     };
     return types[extension] || "application/octet-stream";

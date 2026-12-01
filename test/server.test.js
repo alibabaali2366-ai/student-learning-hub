@@ -123,11 +123,37 @@ test("serves the leaderboard app without AI UI or API references", async functio
         assert.equal(page.status, 200);
         assert.match(html, /Stars Leaderboard/);
         assert.match(html, /href="#leaderboard"/);
+        assert.match(html, /<h3>Groups<\/h3>/);
+        assert.match(html, /id="quizGroupList"/);
         assert.doesNotMatch(html, /AI Study Assistant|assistant\.js|\/api\/chat|Ask AI|Plan with AI/);
 
         const script = await fetch(baseUrl + "/script.js");
         assert.equal(script.status, 200);
-        assert.match(await script.text(), /starsLeaderboard/);
+        const scriptText = await script.text();
+        assert.match(scriptText, /starsLeaderboard/);
+        [
+            "Science",
+            "Business Studies",
+            "Biology",
+            "Mathematics",
+            "Higher Mathematics",
+            "Chemistry",
+            "Physics",
+            "Bangladesh and Global Studies (BGS)",
+            "Bangla-1",
+            "Bangla-2",
+            "English-1",
+            "English-2",
+            "ICT",
+            "Islam"
+        ].forEach(function (subject) {
+            assert.ok(scriptText.includes(subject), "Missing quiz group or subject: " + subject);
+        });
+
+        const logo = await fetch(baseUrl + "/logo.svg");
+        assert.equal(logo.status, 200);
+        assert.match(logo.headers.get("content-type"), /image\/svg\+xml/);
+        assert.match(await logo.text(), /<svg/);
 
         const assistantScript = await fetch(baseUrl + "/assistant.js");
         assert.equal(assistantScript.status, 404);
