@@ -54,7 +54,7 @@ const showcaseContent = {
     quizzes: {
         kicker: "MAKE IT YOURS",
         title: "Start with a subject you love.",
-        description: "Choose Mathematics, Science, or Computer Studies, then add chapters whenever you are ready.",
+        description: "Choose a subject, add chapters, and practice at your own pace.",
         number: "01",
         footTitle: "Three subjects to explore",
         footNote: "Build your own learning path",
@@ -273,7 +273,7 @@ let activeLeaderboardPlayerId = null;
 quizSubjects.forEach(function (subject) {
     chaptersBySubject[subject.id] = [];
 });
-quizSubjectCount.textContent = String(scienceGroupSubjects.length);
+quizSubjectCount.textContent = String(quizSubjects.length);
 
 function getChaptersForSubject(subjectId) {
     return chaptersBySubject[subjectId] || [];
@@ -370,6 +370,9 @@ function renderLeaderboard() {
     const activePlayer = getActiveLeaderboardPlayer();
     if (activePlayer) {
         leaderboardPlayerName.value = activePlayer.name;
+        if (currentQuiz && quizDialog.open) {
+            submitQuizButton.disabled = false;
+        }
     }
 
     leaderboardList.replaceChildren();
@@ -469,14 +472,13 @@ function loadLeaderboard() {
 
     const savedActivePlayerId = readStoredValue(activePlayerStorageKey);
     if (leaderboardPlayers.length === 0) {
-        leaderboardPlayers.push({ id: "student", name: "Student", quizStars: {} });
-        activeLeaderboardPlayerId = "student";
+        activeLeaderboardPlayerId = null;
     } else if (leaderboardPlayers.some(function (player) { return player.id === savedActivePlayerId; })) {
         activeLeaderboardPlayerId = savedActivePlayerId;
     } else {
         activeLeaderboardPlayerId = leaderboardPlayers[0].id;
     }
-    writeStoredValue(activePlayerStorageKey, activeLeaderboardPlayerId);
+    writeStoredValue(activePlayerStorageKey, activeLeaderboardPlayerId || "");
 }
 
 leaderboardPlayerForm.addEventListener("submit", function (event) {
@@ -826,7 +828,11 @@ function openQuiz(subjectId, chapter, quizNumber, quiz) {
     quizDialogTitle.textContent = quiz.title;
     quizQuestionList.replaceChildren();
     quizResult.textContent = "";
-    submitQuizButton.disabled = false;
+    const activePlayer = getActiveLeaderboardPlayer();
+    submitQuizButton.disabled = !activePlayer;
+    if (!activePlayer) {
+        quizResult.textContent = "Add your name in the Stars Leaderboard before submitting this quiz.";
+    }
 
     quiz.questions.forEach(function (question, questionIndex) {
         const fieldset = document.createElement("fieldset");
@@ -898,6 +904,19 @@ quizAttemptForm.addEventListener("submit", function (event) {
         return;
     }
 
+    const player = getActiveLeaderboardPlayer();
+    if (!player) {
+        quizResult.textContent = "Add your name in the Stars Leaderboard before submitting this quiz.";
+        submitQuizButton.disabled = true;
+        quizDialog.close();
+        leaderboardPlayerName.focus();
+        document.getElementById("leaderboard").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+        return;
+    }
+
     let correctAnswers = 0;
     currentQuiz.questions.forEach(function (question, questionIndex) {
         const selectedAnswer = quizAttemptForm.querySelector('input[name="question-' + questionIndex + '"]:checked');
@@ -907,7 +926,6 @@ quizAttemptForm.addEventListener("submit", function (event) {
     });
 
     const starsForAttempt = Math.round(correctAnswers * 100 / currentQuiz.questions.length);
-    const player = getActiveLeaderboardPlayer();
     const previousBest = player.quizStars[currentQuizKey] || 0;
     const updatedBest = Math.max(previousBest, starsForAttempt);
     player.quizStars[currentQuizKey] = updatedBest;
