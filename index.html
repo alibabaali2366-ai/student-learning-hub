@@ -7,7 +7,7 @@
     <meta name="description" content="Build a study rhythm that works for you with quizzes, tasks, and a stars leaderboard.">
     <title>Student Learning Hub</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=11">
 </head>
 
 <body>
@@ -92,6 +92,66 @@
                     <span class="accent-swatch accent-rose" aria-hidden="true"></span>
                     <span>Rose</span>
                 </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="design-options">
+            <legend>Color wheel palettes</legend>
+            <p class="design-option-description">Choose a swatch to set the accent color. Use the custom pickers below to build a full color combination.</p>
+            <div class="color-palette-groups">
+                <section class="color-palette-group" aria-labelledby="primaryPaletteHeading">
+                    <h4 id="primaryPaletteHeading">Primary colors</h4>
+                    <div class="color-palette-grid">
+                        <button class="color-palette-swatch palette-red" type="button" data-color-choice="#d62828" aria-label="Primary color: red" aria-pressed="false"><span class="palette-color-chip"></span><span>Red</span></button>
+                        <button class="color-palette-swatch palette-yellow" type="button" data-color-choice="#d6a900" aria-label="Primary color: yellow" aria-pressed="false"><span class="palette-color-chip"></span><span>Yellow</span></button>
+                        <button class="color-palette-swatch palette-blue" type="button" data-color-choice="#2563a8" aria-label="Primary color: blue" aria-pressed="false"><span class="palette-color-chip"></span><span>Blue</span></button>
+                    </div>
+                </section>
+                <section class="color-palette-group" aria-labelledby="secondaryPaletteHeading">
+                    <h4 id="secondaryPaletteHeading">Secondary colors</h4>
+                    <div class="color-palette-grid">
+                        <button class="color-palette-swatch palette-green" type="button" data-color-choice="#28735a" aria-label="Secondary color: green" aria-pressed="false"><span class="palette-color-chip"></span><span>Green</span></button>
+                        <button class="color-palette-swatch palette-orange" type="button" data-color-choice="#e8832a" aria-label="Secondary color: orange" aria-pressed="false"><span class="palette-color-chip"></span><span>Orange</span></button>
+                        <button class="color-palette-swatch palette-purple" type="button" data-color-choice="#7654c8" aria-label="Secondary color: purple" aria-pressed="false"><span class="palette-color-chip"></span><span>Purple</span></button>
+                    </div>
+                </section>
+                <section class="color-palette-group" aria-labelledby="tertiaryPaletteHeading">
+                    <h4 id="tertiaryPaletteHeading">Tertiary colors</h4>
+                    <div class="color-palette-grid">
+                        <button class="color-palette-swatch palette-red-orange" type="button" data-color-choice="#e45d42" aria-label="Tertiary color: red-orange" aria-pressed="false"><span class="palette-color-chip"></span><span>Red-orange</span></button>
+                        <button class="color-palette-swatch palette-yellow-orange" type="button" data-color-choice="#e8a22a" aria-label="Tertiary color: yellow-orange" aria-pressed="false"><span class="palette-color-chip"></span><span>Yellow-orange</span></button>
+                        <button class="color-palette-swatch palette-yellow-green" type="button" data-color-choice="#86a83c" aria-label="Tertiary color: yellow-green" aria-pressed="false"><span class="palette-color-chip"></span><span>Yellow-green</span></button>
+                        <button class="color-palette-swatch palette-blue-green" type="button" data-color-choice="#2e8b78" aria-label="Tertiary color: blue-green" aria-pressed="false"><span class="palette-color-chip"></span><span>Blue-green</span></button>
+                        <button class="color-palette-swatch palette-blue-purple" type="button" data-color-choice="#5a69c9" aria-label="Tertiary color: blue-purple" aria-pressed="false"><span class="palette-color-chip"></span><span>Blue-purple</span></button>
+                        <button class="color-palette-swatch palette-red-purple" type="button" data-color-choice="#ae4c83" aria-label="Tertiary color: red-purple" aria-pressed="false"><span class="palette-color-chip"></span><span>Red-purple</span></button>
+                    </div>
+                </section>
+                <section class="color-palette-group" aria-labelledby="warmPaletteHeading">
+                    <h4 id="warmPaletteHeading">Warm colors</h4>
+                    <div class="color-palette-grid">
+                        <button class="color-palette-swatch palette-red" type="button" data-color-choice="#d62828" aria-label="Warm color: red" aria-pressed="false"><span class="palette-color-chip"></span><span>Red</span></button>
+                        <button class="color-palette-swatch palette-orange" type="button" data-color-choice="#e8832a" aria-label="Warm color: orange" aria-pressed="false"><span class="palette-color-chip"></span><span>Orange</span></button>
+                        <button class="color-palette-swatch palette-yellow" type="button" data-color-choice="#d6a900" aria-label="Warm color: yellow" aria-pressed="false"><span class="palette-color-chip"></span><span>Yellow</span></button>
+                    </div>
+                </section>
+                <section class="color-palette-group" aria-labelledby="coolPaletteHeading">
+                    <h4 id="coolPaletteHeading">Cool colors</h4>
+                    <div class="color-palette-grid">
+                        <button class="color-palette-swatch palette-blue" type="button" data-color-choice="#2563a8" aria-label="Cool color: blue" aria-pressed="false"><span class="palette-color-chip"></span><span>Blue</span></button>
+                        <button class="color-palette-swatch palette-green" type="button" data-color-choice="#28735a" aria-label="Cool color: green" aria-pressed="false"><span class="palette-color-chip"></span><span>Green</span></button>
+                        <button class="color-palette-swatch palette-purple" type="button" data-color-choice="#7654c8" aria-label="Cool color: purple" aria-pressed="false"><span class="palette-color-chip"></span><span>Purple</span></button>
+                    </div>
+                </section>
+                <section class="color-palette-group" aria-labelledby="neutralPaletteHeading">
+                    <h4 id="neutralPaletteHeading">Neutral colors</h4>
+                    <div class="color-palette-grid">
+                        <button class="color-palette-swatch palette-black" type="button" data-color-choice="#222222" aria-label="Neutral color: black" aria-pressed="false"><span class="palette-color-chip"></span><span>Black</span></button>
+                        <button class="color-palette-swatch palette-white" type="button" data-color-choice="#ffffff" aria-label="Neutral color: white" aria-pressed="false"><span class="palette-color-chip"></span><span>White</span></button>
+                        <button class="color-palette-swatch palette-gray" type="button" data-color-choice="#808080" aria-label="Neutral color: gray" aria-pressed="false"><span class="palette-color-chip"></span><span>Gray</span></button>
+                        <button class="color-palette-swatch palette-brown" type="button" data-color-choice="#8b5e3c" aria-label="Neutral color: brown" aria-pressed="false"><span class="palette-color-chip"></span><span>Brown</span></button>
+                        <button class="color-palette-swatch palette-beige" type="button" data-color-choice="#d8c3a5" aria-label="Neutral color: beige" aria-pressed="false"><span class="palette-color-chip"></span><span>Beige</span></button>
+                    </div>
+                </section>
             </div>
         </fieldset>
 
@@ -757,7 +817,7 @@
         <a href="#dashboard">Back to top ↑</a>
     </footer>
 
-    <script src="script.js?v=10" defer></script>
+    <script src="script.js?v=11" defer></script>
 
 </body>
 </html>

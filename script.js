@@ -231,6 +231,15 @@ function isValidDesignColor(value) {
     return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 }
 
+function getAccentForeground(hexColor) {
+    const channels = [1, 3, 5].map(function (offset) {
+        const channel = parseInt(hexColor.slice(offset, offset + 2), 16) / 255;
+        return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+    });
+    const luminance = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+    return luminance > 0.179 ? "#24231f" : "#fffaf1";
+}
+
 function showStorageStatus(message) {
     storageStatus.textContent = message;
     storageStatus.hidden = message === "";
@@ -1880,6 +1889,13 @@ function applyDesignSettings(settings) {
         input.value = validatedColors[colorName] || getDefaultDesignColor(colorName, validatedSettings);
     });
 
+    const activeAccent = validatedColors.accent || getDefaultDesignColor("accent", validatedSettings);
+    document.body.style.setProperty("--accent-foreground", getAccentForeground(activeAccent));
+    designDialog.querySelectorAll(".color-palette-swatch").forEach(function (button) {
+        const color = button.dataset.colorChoice;
+        button.setAttribute("aria-pressed", String(isValidDesignColor(color) && color.toLowerCase() === activeAccent));
+    });
+
     return validatedSettings;
 }
 
@@ -1937,6 +1953,20 @@ designDialog.querySelectorAll('input[type="color"][data-color-setting]').forEach
         }
         currentDesignSettings.colors = currentDesignSettings.colors || {};
         currentDesignSettings.colors[colorName] = input.value.toLowerCase();
+        saveDesignSettings(currentDesignSettings);
+    });
+});
+
+designDialog.querySelectorAll(".color-palette-swatch").forEach(function (button) {
+    button.addEventListener("click", function () {
+        const color = button.dataset.colorChoice;
+        if (!isValidDesignColor(color)) {
+            console.error("Could not save an invalid color palette choice.");
+            showStorageStatus("That color choice could not be applied.");
+            return;
+        }
+        currentDesignSettings.colors = currentDesignSettings.colors || {};
+        currentDesignSettings.colors.accent = color.toLowerCase();
         saveDesignSettings(currentDesignSettings);
     });
 });
