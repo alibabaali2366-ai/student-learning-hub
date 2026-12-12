@@ -7,7 +7,7 @@
     <meta name="description" content="Build a study rhythm that works for you with quizzes, tasks, and a stars leaderboard.">
     <title>Student Learning Hub</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
 </head>
 
 <body>
@@ -96,6 +96,54 @@
         </fieldset>
 
         <fieldset class="design-options">
+            <legend>Custom colors</legend>
+            <p class="design-option-description">Choose any color for each part of the page. These override the selected theme.</p>
+            <div class="custom-color-grid">
+                <label class="custom-color-choice" for="customPageBackground">
+                    <span>Page background</span>
+                    <input id="customPageBackground" type="color" data-color-setting="pageBg">
+                </label>
+                <label class="custom-color-choice" for="customSurface">
+                    <span>Cards and surfaces</span>
+                    <input id="customSurface" type="color" data-color-setting="surface">
+                </label>
+                <label class="custom-color-choice" for="customText">
+                    <span>Body text</span>
+                    <input id="customText" type="color" data-color-setting="text">
+                </label>
+                <label class="custom-color-choice" for="customMuted">
+                    <span>Muted text</span>
+                    <input id="customMuted" type="color" data-color-setting="muted">
+                </label>
+                <label class="custom-color-choice" for="customHeading">
+                    <span>Headings</span>
+                    <input id="customHeading" type="color" data-color-setting="heading">
+                </label>
+                <label class="custom-color-choice" for="customNavigation">
+                    <span>Navigation background</span>
+                    <input id="customNavigation" type="color" data-color-setting="navBg">
+                </label>
+                <label class="custom-color-choice" for="customNavigationText">
+                    <span>Navigation text</span>
+                    <input id="customNavigationText" type="color" data-color-setting="navText">
+                </label>
+                <label class="custom-color-choice" for="customBorder">
+                    <span>Borders</span>
+                    <input id="customBorder" type="color" data-color-setting="border">
+                </label>
+                <label class="custom-color-choice" for="customSoftBorder">
+                    <span>Soft borders</span>
+                    <input id="customSoftBorder" type="color" data-color-setting="softBorder">
+                </label>
+                <label class="custom-color-choice" for="customAccent">
+                    <span>Accent</span>
+                    <input id="customAccent" type="color" data-color-setting="accent">
+                </label>
+            </div>
+            <button id="themeColorsButton" class="reset-design-button theme-colors-button" type="button">Use theme colors</button>
+        </fieldset>
+
+        <fieldset class="design-options">
             <legend>Page layout</legend>
             <div class="design-choice-row">
                 <label class="design-choice layout-choice">
@@ -112,6 +160,96 @@
                     <input type="radio" name="layout" value="wide">
                     <span class="layout-preview wide-preview" aria-hidden="true"><i></i><i></i><i></i></span>
                     <span class="choice-label">Wide</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="design-options">
+            <legend>Typography</legend>
+            <div class="design-choice-row">
+                <label class="design-choice">
+                    <input type="radio" name="font" value="system">
+                    <span class="choice-label">System</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="font" value="serif">
+                    <span class="choice-label">Serif</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="font" value="rounded">
+                    <span class="choice-label">Rounded</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="design-options">
+            <legend>Background style</legend>
+            <div class="design-choice-row">
+                <label class="design-choice">
+                    <input type="radio" name="background" value="plain">
+                    <span class="choice-label">Plain</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="background" value="gradient">
+                    <span class="choice-label">Soft gradient</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="background" value="glow">
+                    <span class="choice-label">Color glow</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="design-options">
+            <legend>Corner style</legend>
+            <div class="design-choice-row">
+                <label class="design-choice">
+                    <input type="radio" name="corners" value="rounded">
+                    <span class="choice-label">Rounded</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="corners" value="soft">
+                    <span class="choice-label">Extra soft</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="corners" value="sharp">
+                    <span class="choice-label">Sharp</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="design-options">
+            <legend>Button style</legend>
+            <div class="design-choice-row">
+                <label class="design-choice">
+                    <input type="radio" name="buttonStyle" value="solid">
+                    <span class="choice-label">Solid</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="buttonStyle" value="outline">
+                    <span class="choice-label">Outline</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="buttonStyle" value="pill">
+                    <span class="choice-label">Pill</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <fieldset class="design-options">
+            <legend>Spacing</legend>
+            <div class="design-choice-row">
+                <label class="design-choice">
+                    <input type="radio" name="spacing" value="balanced">
+                    <span class="choice-label">Balanced</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="spacing" value="compact">
+                    <span class="choice-label">Compact</span>
+                </label>
+                <label class="design-choice">
+                    <input type="radio" name="spacing" value="relaxed">
+                    <span class="choice-label">Relaxed</span>
                 </label>
             </div>
         </fieldset>
@@ -619,7 +757,7 @@
         <a href="#dashboard">Back to top ↑</a>
     </footer>
 
-    <script src="script.js?v=9" defer></script>
+    <script src="script.js?v=10" defer></script>
 
 </body>
 </html>

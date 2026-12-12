@@ -155,15 +155,81 @@ const storageStatus = document.getElementById("storageStatus");
 const defaultDesignSettings = {
     theme: "light",
     accent: "coral",
-    layout: "comfortable"
+    layout: "comfortable",
+    font: "system",
+    background: "plain",
+    corners: "rounded",
+    buttonStyle: "solid",
+    spacing: "balanced",
+    colors: null
 };
 const designOptions = {
     theme: ["light", "dark"],
     accent: ["coral", "amber", "blue", "green", "violet", "rose"],
-    layout: ["comfortable", "compact", "wide"]
+    layout: ["comfortable", "compact", "wide"],
+    font: ["system", "serif", "rounded"],
+    background: ["plain", "gradient", "glow"],
+    corners: ["rounded", "soft", "sharp"],
+    buttonStyle: ["solid", "outline", "pill"],
+    spacing: ["balanced", "compact", "relaxed"]
+};
+const designColorCssProperties = {
+    pageBg: "--page-bg",
+    surface: "--surface",
+    text: "--text",
+    muted: "--muted",
+    heading: "--heading",
+    navBg: "--nav-bg",
+    navText: "--nav-text",
+    border: "--border",
+    softBorder: "--soft-border",
+    accent: "--accent"
+};
+const designAccentColors = {
+    coral: "#e45d42",
+    amber: "#a85e00",
+    blue: "#2867a7",
+    green: "#28735a",
+    violet: "#7654c8",
+    rose: "#c94b68"
+};
+const designThemeColors = {
+    light: {
+        pageBg: "#f7f2e8",
+        surface: "#fffdf8",
+        text: "#292722",
+        muted: "#6f6b63",
+        heading: "#24231f",
+        navBg: "#24231f",
+        navText: "#fffaf1",
+        border: "#d9d0c3",
+        softBorder: "#e9e1d5"
+    },
+    dark: {
+        pageBg: "#1f201f",
+        surface: "#292a28",
+        text: "#f0ede5",
+        muted: "#c2bdb2",
+        heading: "#fffaf1",
+        navBg: "#171817",
+        navText: "#fffaf1",
+        border: "#4a4944",
+        softBorder: "#3d3d39"
+    }
 };
 const storageReadFailureNotice = "Your browser blocked saved data. Changes will only last for this visit.";
 const storageWriteFailureNotice = "Your browser could not save changes. They will only last for this visit.";
+
+function getDefaultDesignColor(colorName, settings) {
+    if (colorName === "accent") {
+        return designAccentColors[settings.accent] || designAccentColors.coral;
+    }
+    return designThemeColors[settings.theme][colorName];
+}
+
+function isValidDesignColor(value) {
+    return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
+}
 
 function showStorageStatus(message) {
     storageStatus.textContent = message;
@@ -1782,6 +1848,38 @@ function applyDesignSettings(settings) {
         });
     });
 
+    const savedColors = savedSettings.colors &&
+        typeof savedSettings.colors === "object" &&
+        !Array.isArray(savedSettings.colors)
+        ? savedSettings.colors
+        : {};
+    const validatedColors = {};
+    Object.keys(designColorCssProperties).forEach(function (colorName) {
+        const color = savedColors[colorName];
+        if (color !== undefined && color !== null) {
+            if (isValidDesignColor(color)) {
+                validatedColors[colorName] = color.toLowerCase();
+            } else {
+                console.error("Saved design color is invalid.", new TypeError("Expected a six-digit hexadecimal color."));
+                showStorageStatus("Some saved design colors were invalid and were ignored.");
+            }
+        }
+
+        const cssProperty = designColorCssProperties[colorName];
+        if (validatedColors[colorName]) {
+            document.body.style.setProperty(cssProperty, validatedColors[colorName]);
+        } else {
+            document.body.style.removeProperty(cssProperty);
+        }
+    });
+    validatedSettings.colors = Object.keys(validatedColors).length ? validatedColors : null;
+    document.body.dataset.customAccent = String(Boolean(validatedColors.accent));
+
+    designDialog.querySelectorAll('input[type="color"][data-color-setting]').forEach(function (input) {
+        const colorName = input.dataset.colorSetting;
+        input.value = validatedColors[colorName] || getDefaultDesignColor(colorName, validatedSettings);
+    });
+
     return validatedSettings;
 }
 
@@ -1819,7 +1917,26 @@ designDialog.addEventListener("close", function () {
 
 designDialog.querySelectorAll('input[type="radio"]').forEach(function (input) {
     input.addEventListener("change", function () {
+        if (input.name === "accent" && currentDesignSettings.colors) {
+            delete currentDesignSettings.colors.accent;
+            if (Object.keys(currentDesignSettings.colors).length === 0) {
+                currentDesignSettings.colors = null;
+            }
+        }
         currentDesignSettings[input.name] = input.value;
+        saveDesignSettings(currentDesignSettings);
+    });
+});
+
+designDialog.querySelectorAll('input[type="color"][data-color-setting]').forEach(function (input) {
+    input.addEventListener("input", function () {
+        const colorName = input.dataset.colorSetting;
+        if (!Object.prototype.hasOwnProperty.call(designColorCssProperties, colorName)) {
+            console.error("Could not save an unknown design color.");
+            return;
+        }
+        currentDesignSettings.colors = currentDesignSettings.colors || {};
+        currentDesignSettings.colors[colorName] = input.value.toLowerCase();
         saveDesignSettings(currentDesignSettings);
     });
 });
@@ -1832,6 +1949,11 @@ designDialog.addEventListener("click", function (event) {
 
 document.getElementById("resetDesignButton").addEventListener("click", function () {
     currentDesignSettings = Object.assign({}, defaultDesignSettings);
+    saveDesignSettings(currentDesignSettings);
+});
+
+document.getElementById("themeColorsButton").addEventListener("click", function () {
+    currentDesignSettings.colors = null;
     saveDesignSettings(currentDesignSettings);
 });
 
