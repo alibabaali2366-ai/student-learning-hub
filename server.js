@@ -4,7 +4,6 @@ const fs = require("node:fs");
 const https = require("node:https");
 const http = require("node:http");
 const path = require("node:path");
-const { gradeAnswers, getAnswerKeyForReview } = require("./quiz-grading");
 
 const ROOT = __dirname;
 const STATIC_FILES = new Map([
@@ -49,112 +48,22 @@ function setSecurityHeaders(response, request, trustForwardedProto) {
     }
     response.setHeader(
         "Content-Security-Policy",
-        "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+        "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
     );
 }
 
-function sendError(response, statusCode, code, message, suppressBody) {
+function sendError(response, statusCode, code, message) {
     response.writeHead(statusCode, {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store"
     });
-    response.end(suppressBody ? undefined : JSON.stringify({ error: { code: code, message: message } }));
-}
-
-function sendJson(response, statusCode, value, headers) {
-    response.writeHead(statusCode, Object.assign({
-        "Content-Type": "application/json; charset=utf-8",
-        "Cache-Control": "no-store"
-    }, headers || {}));
-    response.end(JSON.stringify(value));
-}
-
-function createHttpError(statusCode, code, message) {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    error.code = code;
-    return error;
-}
-
-async function readJsonBody(request) {
-    if (!(request.headers["content-type"] || "").toLowerCase().startsWith("application/json")) {
-        throw createHttpError(415, "unsupported_media_type", "Send request data as JSON.");
-    }
-
-    const chunks = [];
-    let length = 0;
-    for await (const chunk of request) {
-        length += chunk.length;
-        if (length > 16384) {
-            throw createHttpError(413, "request_too_large", "The request is too large.");
-        }
-        chunks.push(chunk);
-    }
-    try {
-        const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-        if (!body || typeof body !== "object" || Array.isArray(body)) {
-            throw new TypeError("Expected a JSON object.");
-        }
-        return body;
-    } catch (error) {
-        if (error instanceof SyntaxError || error instanceof TypeError) {
-            throw createHttpError(400, "invalid_json", "The request body must be a valid JSON object.");
-        }
-        throw error;
-    }
-}
-
-function requestIsSecure(request, trustForwardedProto) {
-    return Boolean(request.socket.encrypted ||
-        (trustForwardedProto && request.headers["x-forwarded-proto"] === "https"));
-}
-
-function verifySameOrigin(request, trustForwardedProto) {
-    const protocol = requestIsSecure(request, trustForwardedProto) ? "https" : "http";
-    if (!request.headers.origin || request.headers.origin !== protocol + "://" + request.headers.host) {
-        throw createHttpError(403, "invalid_origin", "The request origin could not be verified.");
-    }
-}
-
-async function handleApiRequest(request, response, url, trustForwardedProto) {
-    const pathname = url.pathname;
-    const method = request.method;
-    if (!pathname.startsWith("/api/")) {
-        await serveStatic(request, response, pathname);
-        return;
-    }
-    if (pathname !== "/api/quiz-check/chapter-1-real-numbers") {
-        sendError(response, 404, "not_found", "The requested API resource was not found.");
-        return;
-    }
-    if (method !== "POST") {
-        response.setHeader("Allow", "POST");
-        sendError(response, 405, "method_not_allowed", "This API method is not allowed.");
-        return;
-    }
-
-    verifySameOrigin(request, trustForwardedProto);
-    const body = await readJsonBody(request);
-    if (Object.keys(body).some(function (key) {
-        return !["answers", "groupId"].includes(key);
-    })) {
-        throw createHttpError(400, "invalid_attempt", "The submission contains unsupported fields.");
-    }
-    if (!["science", "businessStudies"].includes(body.groupId)) {
-        throw createHttpError(400, "invalid_group", "Select a valid Mathematics group.");
-    }
-
-    const grade = gradeAnswers(body.answers);
-    sendJson(response, 200, {
-        attempt: grade,
-        answerKey: getAnswerKeyForReview()
-    });
+    response.end(JSON.stringify({ error: { code: code, message: message } }));
 }
 
 async function serveStatic(request, response, pathname) {
     if (!["GET", "HEAD"].includes(request.method)) {
         response.setHeader("Allow", "GET, HEAD");
-        sendError(response, 405, "method_not_allowed", "This method is not allowed for static files.", request.method === "HEAD");
+        sendError(response, 405, "method_not_allowed", "This method is not allowed for static files.");
         return;
     }
 
@@ -201,30 +110,26 @@ function createRequestHandler(options) {
             return;
         }
 
-        handleApiRequest(request, response, url, trustForwardedProto).catch(function (error) {
+        serveStatic(request, response, url.pathname).catch(function (error) {
             if (response.headersSent || response.destroyed) {
                 response.destroy();
                 return;
             }
-            if (error && Number.isInteger(error.statusCode)) {
-                sendError(response, error.statusCode, error.code, error.message);
-                return;
-            }
-            console.error("Unexpected server error.", error);
+            console.error("Unexpected static server error.", error);
             sendError(response, 500, "internal_error", "The server could not complete the request.");
         });
     };
 }
 
-function createServer(tlsOptions, options) {
+function createServer(tlsOptions) {
     if (!tlsOptions || !tlsOptions.pfx || !tlsOptions.passphrase) {
         throw new Error("An HTTPS certificate and passphrase are required.");
     }
-    return https.createServer(tlsOptions, createRequestHandler(options));
+    return https.createServer(tlsOptions, createRequestHandler());
 }
 
-function createPlatformServer(options) {
-    return http.createServer(createRequestHandler(Object.assign({}, options || {}, { trustForwardedProto: true })));
+function createPlatformServer() {
+    return http.createServer(createRequestHandler({ trustForwardedProto: true }));
 }
 
 function createRedirectServer(host, httpsPort, bindHost) {
