@@ -159,6 +159,8 @@ test("serves the leaderboard app without AI UI or API references", async functio
         assert.equal(assistantScript.status, 404);
         const api = await fetch(baseUrl + "/api/chat");
         assert.equal(api.status, 404);
+        const answerKey = await fetch(baseUrl + "/quiz-answer-key.js");
+        assert.equal(answerKey.status, 404);
     });
 });
 
@@ -168,7 +170,7 @@ test("serves app assets but does not expose server or environment files", async 
         assert.equal(stylesheet.status, 200);
         assert.match(stylesheet.headers.get("content-type"), /text\/css/);
         assert.match(stylesheet.headers.get("content-security-policy"), /default-src 'self'/);
-        assert.match(stylesheet.headers.get("content-security-policy"), /connect-src 'none'/);
+        assert.match(stylesheet.headers.get("content-security-policy"), /connect-src 'self'/);
         assert.match(stylesheet.headers.get("content-security-policy"), /form-action 'self'/);
         assert.equal(stylesheet.headers.get("strict-transport-security"), null);
 
@@ -189,5 +191,26 @@ test("rejects non-read methods for static files", async function () {
         assert.equal(response.status, 405);
         assert.equal(response.headers.get("allow"), "GET, HEAD");
         assert.equal(body.error.code, "method_not_allowed");
+    });
+});
+
+test("supports HEAD and rejects traversal and encoded traversal paths", async function () {
+    await withServer(async function (baseUrl) {
+        const head = await fetch(baseUrl + "/", { method: "HEAD" });
+        assert.equal(head.status, 200);
+        assert.equal(await head.text(), "");
+
+        const traversal = await fetch(baseUrl + "/../server.js");
+        assert.equal(traversal.status, 404);
+
+        const encodedTraversal = await fetch(baseUrl + "/%2e%2e%2fserver.js");
+        assert.equal(encodedTraversal.status, 404);
+
+        const invalidEncoding = await fetch(baseUrl + "/%");
+        assert.equal(invalidEncoding.status, 400);
+
+        const headFailure = await fetch(baseUrl + "/missing", { method: "HEAD" });
+        assert.equal(headFailure.status, 404);
+        assert.equal(await headFailure.text(), "");
     });
 });
