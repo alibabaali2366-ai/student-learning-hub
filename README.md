@@ -30,13 +30,16 @@ npm.cmd test
 The root `render.yaml` configures a Node web service. Render terminates public HTTPS at its proxy; the app trusts the forwarded HTTPS scheme only in this explicitly configured deployment mode.
 
 1. Connect the GitHub repository to Render and deploy the Blueprint.
-2. Use the Render service URL for the hosted app.
+2. Set `QUIZ_ANSWER_KEY` in Render to the 100 option indexes from your private answer key, formatted as a JSON array (for example, `[0,1,2,...]`). Keep it in Render's environment settings; do not commit or publish it.
+3. Use the Render service URL for the hosted app.
 
 ## Deploy on Cloudflare Pages
 
-Cloudflare Pages hosts the app independently of your computer, so it remains reachable while your computer is asleep. Connect this GitHub repository to Cloudflare Pages and set:
+Connect the repository to Cloudflare Pages with the project root as the root directory:
 
 - Build command: `npm run build:pages`
 - Build output directory: `dist`
 
-The build publishes only the static app files and security headers; it does not include local configuration, certificates, or the development server. Tasks, quiz chapters, preferences, and scores are still saved in each visitor's browser and are not shared across devices.
+The `functions` directory contains the server-side quiz grader and is deployed with Pages Functions. In the Pages project settings, add `QUIZ_ANSWER_KEY` as a secret for the Production environment. Its value must be the 100 option indexes from the private answer key, formatted as a JSON array. Do not commit the answer key or place it in a public build file. Add the same secret to Preview only if you want quiz grading on preview deployments.
+
+Tasks, quiz chapters, preferences, and leaderboard scores remain in each visitor's browser and are not shared across devices.

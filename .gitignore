@@ -4,3 +4,4 @@ node_modules/
 certs/
 dist/
 .wrangler/
+quiz-answer-key.js

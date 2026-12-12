@@ -13,7 +13,7 @@ const headers = [
     "  X-Frame-Options: DENY",
     "  Permissions-Policy: camera=(), microphone=(), geolocation=()",
     "  Strict-Transport-Security: max-age=31536000",
-    "  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'none'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+    "  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     ""
 ].join("\n");
 
