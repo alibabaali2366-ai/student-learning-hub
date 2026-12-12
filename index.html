@@ -4,10 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Build a study rhythm that works for you with quizzes, tasks, resources, and a stars leaderboard.">
+    <meta name="description" content="Build a study rhythm that works for you with quizzes, tasks, and a stars leaderboard.">
     <title>Student Learning Hub</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg">
-    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
 
 <body>
@@ -22,7 +22,6 @@
             <li><a href="#quizzes">Quizzes</a></li>
             <li><a href="#leaderboard">Leaderboard</a></li>
             <li><a href="#tasks">Study tasks</a></li>
-            <li><a href="#resources">Resources</a></li>
         </ul>
         <div class="navbar-actions">
             <a class="navbar-cta" href="#quizzes">Keep learning <span aria-hidden="true">↗</span></a>
@@ -425,8 +424,8 @@
             </div>
 
             <div class="stat-card">
-                <h3 id="pendingTasksCount">0</h3>
-                <p>Pending Tasks</p>
+                <h3 id="studyStreakCount">0</h3>
+                <p>Study Streak</p>
             </div>
         </section>
 
@@ -453,6 +452,7 @@
                     </div>
 
                     <section id="quizGroupSubjectPage" class="quiz-group-subject-page" aria-labelledby="quizGroupSubjectTitle" hidden>
+                        <button id="backToGroupsButton" class="quiz-back-button" type="button">← Back to groups</button>
                         <h3 id="quizGroupSubjectTitle">Subject</h3>
                         <p id="quizGroupSubjectDescription" class="quiz-muted"></p>
                         <div id="quizGroupSubjectList" class="quiz-subject-grid"></div>
@@ -485,7 +485,7 @@
                             <section id="quizListPanel" class="quiz-list-panel" aria-live="polite">
                                 <div class="quiz-empty-state">
                                     <h4>Select or add a chapter</h4>
-                                    <p>Each chapter has space for 100 quizzes. Quiz content can be added when it is ready.</p>
+                                    <p>Each chapter has 10 quizzes, with 100 questions each. Quiz content can be added when it is ready.</p>
                                 </div>
                             </section>
                         </div>
@@ -503,9 +503,10 @@
                 <button id="closeQuizButton" class="dialog-close" type="button" aria-label="Close quiz">&times;</button>
             </div>
             <form id="quizAttemptForm">
+                <p class="quiz-instructions">Choose one option for each question. You may leave questions unanswered; there is no penalty for unanswered questions.</p>
                 <div id="quizQuestionList" class="quiz-question-list"></div>
                 <p id="quizResult" class="quiz-result" role="status" aria-live="polite"></p>
-                <button id="submitQuizButton" type="submit">Submit answers</button>
+                <button id="submitQuizButton" type="submit">Submit Quiz</button>
             </form>
         </dialog>
 
@@ -540,37 +541,69 @@
             <p id="leaderboardEmpty" class="leaderboard-empty" hidden>No students yet. Add your name to get started.</p>
         </section>
 
-        <!-- Study Task Manager -->
-        <section id="tasks" class="tasks">
-            <div class="task-section-heading">
-                <h2>My Study Tasks</h2>
+        <section id="tasks" class="learning-dashboard" aria-labelledby="learningDashboardTitle">
+            <div class="learning-dashboard-heading">
+                <div>
+                    <p class="learning-dashboard-eyebrow">Your learning at a glance</p>
+                    <h2 id="learningDashboardTitle">My Learning Dashboard</h2>
+                </div>
             </div>
 
-            <p>Add tasks you need to complete.</p>
+            <p id="learningDashboardPlayerNotice" class="learning-dashboard-notice" role="status" aria-live="polite" hidden></p>
 
-            <div class="task-input">
-                <label class="visually-hidden" for="taskInput">New study task</label>
-                <input
-                    type="text"
-                    id="taskInput"
-                    placeholder="Enter a study task..."
-                >
+            <div class="learning-dashboard-top-grid">
+                <article class="learning-dashboard-card continue-learning-card" aria-labelledby="continueLearningHeading">
+                    <div class="learning-card-heading">
+                        <div>
+                            <p class="learning-card-eyebrow">Pick up where you left off</p>
+                            <h3 id="continueLearningHeading">Continue Learning</h3>
+                        </div>
+                    </div>
+                    <p id="continueLearningTitle" class="continue-learning-title">Choose a subject and chapter in the Quiz Library to get started.</p>
+                    <p id="continueLearningDetail" class="continue-learning-detail"></p>
+                    <div id="continueLearningProgress" class="learning-progress-track" role="progressbar" aria-label="Learning progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div id="continueLearningProgressBar" class="learning-progress-fill"></div>
+                    </div>
+                    <div class="learning-progress-meta">
+                        <span id="continueLearningPercent">0% progress</span>
+                    </div>
+                    <button id="continueLearningButton" type="button">Continue Learning</button>
+                </article>
 
-                <button id="addTaskButton" type="button">
-                    Add Task
-                </button>
+                <article class="learning-dashboard-card study-streak-card" aria-labelledby="studyStreakHeading">
+                    <div class="learning-card-heading">
+                        <div>
+                            <p class="learning-card-eyebrow">Build a steady habit</p>
+                            <h3 id="studyStreakHeading">Study Streak</h3>
+                        </div>
+                    </div>
+                    <p id="currentStudyStreak" class="study-streak-count">0 day streak</p>
+                    <div id="studyStreakWeek" class="study-streak-week" role="list" aria-label="Study days this week"></div>
+                    <p class="study-streak-caption">Your activity across this week</p>
+                </article>
             </div>
-            <p id="progressText">Completed tasks: 0</p>
-            <ul id="taskList"></ul>
-        </section>
 
-        <!-- Resources -->
-        <section id="resources" class="resources">
-            <h2>Learning Resources</h2>
-            <p>Access your notes, study materials and learning guides.</p>
-            <div class="resource-list">
-                <p class="resource-empty">No learning resources are available yet.</p>
-            </div>
+            <section class="subject-progress-panel" aria-labelledby="subjectProgressHeading">
+                <div class="learning-section-heading">
+                    <div>
+                        <p class="learning-card-eyebrow">Keep moving forward</p>
+                        <h3 id="subjectProgressHeading">Subject Progress</h3>
+                    </div>
+                </div>
+                <p class="subject-progress-note">Progress is based on completed chapters out of those configured.</p>
+                <div id="subjectProgressCards" class="subject-progress-cards"></div>
+            </section>
+
+            <section class="recent-activity-panel" aria-labelledby="recentActivityHeading">
+                <div class="learning-section-heading">
+                    <div>
+                        <p class="learning-card-eyebrow">A look at your recent work</p>
+                        <h3 id="recentActivityHeading">Recent Activity</h3>
+                    </div>
+                </div>
+                <ul id="recentActivityList" class="recent-activity-list"></ul>
+                <p id="recentActivityEmpty" class="recent-activity-empty">No recent learning activity yet. Start a chapter or quiz to see it here.</p>
+            </section>
         </section>
 
         <p id="storageStatus" class="storage-status" role="status" aria-live="polite" hidden></p>
@@ -586,7 +619,7 @@
         <a href="#dashboard">Back to top ↑</a>
     </footer>
 
-    <script src="script.js" defer></script>
+    <script src="script.js?v=9" defer></script>
 
 </body>
 </html>

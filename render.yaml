@@ -1,7 +1,7 @@
 
 services:
   - type: web
-    name: student-learning-hub
+    name: student-learning-hub-math-quiz
     runtime: node
     plan: free
     buildCommand: npm install
@@ -12,3 +12,5 @@ services:
         value: 0.0.0.0
       - key: PLATFORM_HTTPS_TERMINATED
         value: "true"
+      - key: QUIZ_ANSWER_KEY
+        sync: false

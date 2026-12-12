@@ -30,7 +30,8 @@ npm.cmd test
 The root `render.yaml` configures a Node web service. Render terminates public HTTPS at its proxy; the app trusts the forwarded HTTPS scheme only in this explicitly configured deployment mode.
 
 1. Connect the GitHub repository to Render and deploy the Blueprint.
-2. Use the Render service URL for the hosted app.
+2. Set `QUIZ_ANSWER_KEY` in Render to the 100 option indexes from your private answer key, formatted as a JSON array (for example, `[0,1,2,...]`). Keep it in Render's environment settings; do not commit or publish it.
+3. Use the Render service URL for the hosted app.
 
 ## Deploy on Cloudflare Pages
 
